@@ -11,7 +11,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.text.SimpleDateFormat;
 
 import br.com.psoa.smbox.content.PostTextService;
+import br.com.psoa.smbox.model.ContentFormat;
 import br.com.psoa.smbox.model.Post;
 
 @Controller
@@ -90,6 +93,8 @@ public class PostController {
               .orElseThrow(() -> new IllegalArgumentException("Invalid post ID: " + id));
       model.addAttribute("post", post);
       model.addAttribute("allCategories", categoryRepository.findAll());
+      // A legacy post is converted for the form only; it stays PLAIN until saved.
+      model.addAttribute("editorMarkdown", postTextService.editorMarkdown(post));
       return "edit";
     }
 
@@ -101,27 +106,51 @@ public class PostController {
     }
 
 
+    // The format is decided by the server (always MARKDOWN on save), never by the form.
+    @InitBinder("post")
+    public void initPostBinder(WebDataBinder binder) {
+      binder.setDisallowedFields("contentFormat");
+    }
+
     @PostMapping("/add")
     public String addPost(@ModelAttribute("post") Post post, BindingResult result,
-            @RequestParam(required = false) List<Long> categoryIds) {
-      if (result.hasErrors()) {
-        return "add";
-      }
+            @RequestParam(required = false) List<Long> categoryIds, Model model) {
       post.setCategories(new HashSet<>(categoryRepository.findAllById(
               categoryIds != null ? categoryIds : Collections.emptyList())));
+      validate(post, result);
+      if (result.hasErrors()) {
+        model.addAttribute("allCategories", categoryRepository.findAll());
+        return "add";
+      }
+      post.setContentFormat(ContentFormat.MARKDOWN);
       postRepository.save(post);
       return "redirect:/posts";
     }
 
     @PostMapping("/edit")
     public String editPost(@ModelAttribute("post") Post post, BindingResult result,
-            @RequestParam(required = false) List<Long> categoryIds) {
-      if (result.hasErrors()) {
-        return "edit";
-      }
+            @RequestParam(required = false) List<Long> categoryIds, Model model) {
       post.setCategories(new HashSet<>(categoryRepository.findAllById(
               categoryIds != null ? categoryIds : Collections.emptyList())));
+      validate(post, result);
+      if (result.hasErrors()) {
+        model.addAttribute("allCategories", categoryRepository.findAll());
+        model.addAttribute("editorMarkdown", post.getContent());
+        return "edit";
+      }
+      post.setContentFormat(ContentFormat.MARKDOWN);
       postRepository.save(post);
       return "redirect:/posts";
+    }
+
+    // Content counts as empty when it has no visible text (only formatting, an empty table
+    // or empty checklist items), the same rule the editor applies on the client.
+    private void validate(Post post, BindingResult result) {
+      if (post.getSubject() == null || post.getSubject().isBlank()) {
+        result.rejectValue("subject", "validation.title.required");
+      }
+      if (postTextService.isBlankMarkdown(post.getContent())) {
+        result.rejectValue("content", "validation.content.required");
+      }
     }
 }
