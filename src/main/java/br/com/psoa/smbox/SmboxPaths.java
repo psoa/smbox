@@ -31,6 +31,10 @@ public final class SmboxPaths {
         return homeDir().resolve("window.properties");
     }
 
+    public static Path settingsFile() {
+        return homeDir().resolve("settings.properties");
+    }
+
     public static Path logFile() {
         return homeDir().resolve("smbox.log");
     }

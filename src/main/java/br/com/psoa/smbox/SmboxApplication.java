@@ -43,9 +43,10 @@ public class SmboxApplication extends Application {
 
     @EventListener(ApplicationReadyEvent.class)
     public void onReady(ApplicationReadyEvent event) {
-        int port = ((WebServerApplicationContext) event.getApplicationContext())
-            .getWebServer().getPort();
-        portFuture.complete(port);
+        // Mock-environment tests have no real web server; the desktop app always does.
+        if (event.getApplicationContext() instanceof WebServerApplicationContext context) {
+            portFuture.complete(context.getWebServer().getPort());
+        }
     }
 
     @Override

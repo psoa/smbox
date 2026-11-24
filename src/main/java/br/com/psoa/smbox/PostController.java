@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.text.SimpleDateFormat;
 
+import br.com.psoa.smbox.content.PostTextService;
 import br.com.psoa.smbox.model.Post;
 
 @Controller
@@ -30,6 +31,9 @@ public class PostController {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Autowired
+    private PostTextService postTextService;
+
     @GetMapping("/")
     public String index() {
         return "redirect:/posts";
@@ -38,15 +42,12 @@ public class PostController {
     @GetMapping("/posts")
     public String getAllPosts(Model model, @RequestParam(required = false) String search,
             @RequestParam(required = false) Long category) {
-        List<Post> posts = postRepository.findAll(Sort.by("date").descending()).stream()
-            .filter(post -> search == null || search.trim().isEmpty() ||
-                post.getSubject().toLowerCase().contains(search.toLowerCase()) ||
-                post.getContent().toLowerCase().contains(search.toLowerCase()) ||
-                post.getDate().contains(search)
-            )
+        List<PostListItem> posts = postRepository.findAll(Sort.by("date").descending()).stream()
+            .filter(post -> postTextService.matches(post, search))
             .filter(post -> category == null ||
                 post.getCategories().stream().anyMatch(c -> c.getId().equals(category))
             )
+            .map(post -> new PostListItem(post, postTextService.preview(post)))
             .toList();
         model.addAttribute("posts", posts);
         model.addAttribute("search", search != null ? search : "");
@@ -54,11 +55,14 @@ public class PostController {
         return "list";
     }
   
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public String showPost(@PathVariable("id") Long id, Model model) {
         Post post = postRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid post ID: " + id));
         model.addAttribute("post", post);
+        if (post.isMarkdown()) {
+            model.addAttribute("renderedHtml", postTextService.renderedHtml(post));
+        }
         return "show";
     }
 

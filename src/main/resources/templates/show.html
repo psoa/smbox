@@ -16,7 +16,8 @@
 
         <hr class="mb-6 border-gray-200">
 
-        <div class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${post.content}">
+        <div th:if="${post.markdown}" class="md-content font-serif text-lg leading-relaxed text-gray-800" th:utext="${renderedHtml}"></div>
+        <div th:unless="${post.markdown}" class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${post.content}">
             Post content will appear here...
         </div>
 

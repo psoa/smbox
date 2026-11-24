@@ -3,7 +3,10 @@ package br.com.psoa.smbox.model;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -30,6 +33,11 @@ public class Post {
 
     @Column(columnDefinition = "TEXT", name = "post_content")
     private String content;
+
+    // Nullable with no default: legacy rows stay NULL, which means PLAIN.
+    @Column(name = "post_content_format", length = 16)
+    @Convert(converter = ContentFormatConverter.class)
+    private ContentFormat contentFormat;
 
     @ManyToMany
     @JoinTable(
@@ -81,6 +89,19 @@ public class Post {
     
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public ContentFormat getContentFormat() {
+        return contentFormat;
+    }
+
+    public void setContentFormat(ContentFormat contentFormat) {
+        this.contentFormat = contentFormat;
+    }
+
+    @JsonIgnore
+    public boolean isMarkdown() {
+        return contentFormat == ContentFormat.MARKDOWN;
     }
 
     public Set<Category> getCategories() {

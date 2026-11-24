@@ -6,3 +6,177 @@
     white-space: pre-wrap;
     word-wrap: break-word;
 }
+
+/* Rendered Markdown posts (show.html). Plain CSS on purpose: the HTML comes from
+   MarkdownService, so its elements carry no Tailwind classes. Colours are Tailwind's. */
+.md-content {
+    overflow-wrap: break-word;
+}
+
+.md-content > * + * {
+    margin-top: 1em;
+}
+
+.md-content p:empty {
+    min-height: 1.625em; /* one line of leading-relaxed, so empty paragraphs stay visible */
+}
+
+.md-content h2,
+.md-content h3,
+.md-content h4,
+.md-content h5,
+.md-content h6 {
+    font-weight: 700;
+    line-height: 1.3;
+    color: #111827; /* gray-900 */
+}
+
+.md-content > h2:not(:first-child),
+.md-content > h3:not(:first-child),
+.md-content > h4:not(:first-child),
+.md-content > h5:not(:first-child),
+.md-content > h6:not(:first-child) {
+    margin-top: 1.5em;
+}
+
+.md-content h2 { font-size: 1.5em; }
+.md-content h3 { font-size: 1.25em; }
+.md-content h4 { font-size: 1.125em; }
+.md-content h5,
+.md-content h6 { font-size: 1em; }
+
+.md-content a {
+    color: #4f46e5; /* indigo-600 */
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.md-content a:hover {
+    color: #6366f1; /* indigo-500 */
+}
+
+.md-content ul,
+.md-content ol {
+    padding-left: 1.5em;
+}
+
+.md-content ul { list-style: disc; }
+.md-content ol { list-style: decimal; }
+
+.md-content li + li,
+.md-content li > ul,
+.md-content li > ol {
+    margin-top: 0.25em;
+}
+
+.md-content ul.task-list {
+    list-style: none;
+    padding-left: 0.25em;
+}
+
+.md-content ul.task-list ul.task-list {
+    padding-left: 1.5em;
+}
+
+.md-content li.task-item {
+    list-style: none;
+}
+
+.md-content li.task-done {
+    color: #6b7280; /* gray-500 */
+    text-decoration: line-through;
+}
+
+.md-content .task-box {
+    position: relative;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    vertical-align: -0.125em;
+    border: 2px solid #9ca3af; /* gray-400 */
+    border-radius: 0.25em;
+    background-color: #fff;
+}
+
+.md-content .task-box[aria-checked="true"] {
+    border-color: #4f46e5; /* indigo-600 */
+    background-color: #4f46e5;
+}
+
+.md-content .task-box[aria-checked="true"]::after {
+    content: "";
+    position: absolute;
+    left: 0.25em;
+    top: 0.05em;
+    width: 0.3em;
+    height: 0.55em;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.md-content blockquote {
+    padding-left: 1em;
+    border-left: 4px solid #c7d2fe; /* indigo-200 */
+    color: #4b5563; /* gray-600 */
+    font-style: italic;
+}
+
+.md-content code {
+    padding: 0.125em 0.375em;
+    border-radius: 0.25em;
+    background-color: #f3f4f6; /* gray-100 */
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.875em;
+}
+
+.md-content pre {
+    overflow-x: auto;
+    padding: 0.75em 1em;
+    border: 1px solid #e5e7eb; /* gray-200 */
+    border-radius: 0.375em;
+    background-color: #f9fafb; /* gray-50 */
+    line-height: 1.5;
+}
+
+.md-content pre code {
+    padding: 0;
+    background-color: transparent;
+}
+
+.md-content mark {
+    padding: 0 0.1em;
+    background-color: #fef08a; /* yellow-200 */
+    color: inherit;
+}
+
+.md-content hr {
+    border-top: 1px solid #e5e7eb; /* gray-200 */
+}
+
+/* display:block lets a wide table scroll sideways instead of widening the page. */
+.md-content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.md-content th,
+.md-content td {
+    padding: 0.375em 0.75em;
+    border: 1px solid #d1d5db; /* gray-300 */
+}
+
+.md-content th:not([align]),
+.md-content td:not([align]) {
+    text-align: left;
+}
+
+.md-content thead th {
+    background-color: #f3f4f6; /* gray-100 */
+    font-weight: 700;
+    color: #111827; /* gray-900 */
+}
