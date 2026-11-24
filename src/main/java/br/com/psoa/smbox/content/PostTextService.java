@@ -42,6 +42,22 @@ public class PostTextService {
         return markdownService.render(post.getContent());
     }
 
+    /**
+     * What the edit form shows: stored Markdown as is, or a legacy post converted lazily.
+     * Nothing is written; the post only becomes MARKDOWN when the form is saved.
+     */
+    public String editorMarkdown(Post post) {
+        if (post.isMarkdown()) {
+            return post.getContent() == null ? "" : post.getContent();
+        }
+        return PlainTextToMarkdown.convert(post.getContent());
+    }
+
+    /** True when Markdown has no visible text (empty, or formatting / empty table / empty task only). */
+    public boolean isBlankMarkdown(String markdown) {
+        return VisibleTextExtractor.isBlank(markdownService.parse(markdown));
+    }
+
     public String visibleText(Post post) {
         if (!post.isMarkdown()) {
             return post.getContent() == null ? "" : post.getContent();
