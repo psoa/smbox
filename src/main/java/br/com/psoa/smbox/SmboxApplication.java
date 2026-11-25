@@ -2,8 +2,10 @@ package br.com.psoa.smbox;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.concurrent.Worker;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -12,6 +14,11 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.event.EventListener;
+
+import br.com.psoa.smbox.desktop.DesktopLinkOpener;
+import br.com.psoa.smbox.desktop.ExternalLinkOpener;
+import br.com.psoa.smbox.desktop.HostServicesLinkOpener;
+import br.com.psoa.smbox.desktop.NavigationPolicy;
 
 import java.io.InputStream;
 import java.util.concurrent.CompletableFuture;
@@ -52,8 +59,13 @@ public class SmboxApplication extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         int port = portFuture.get(60, TimeUnit.SECONDS);
+        ExternalLinkOpener opener = new HostServicesLinkOpener(getHostServices());
+        springContext.getBean(DesktopLinkOpener.class).setDelegate(opener);
+
         WebView webView = new WebView();
-        webView.getEngine().load("http://127.0.0.1:" + port + "/");
+        WebEngine engine = webView.getEngine();
+        guardNavigation(engine, port, opener);
+        engine.load("http://127.0.0.1:" + port + "/");
         stage.setScene(new Scene(webView));
         stage.setTitle("Smbox");
         loadIcon(stage);
@@ -70,6 +82,25 @@ public class SmboxApplication extends Application {
         if (springContext != null) {
             springContext.close();
         }
+    }
+
+    // The window only ever shows the app: loads elsewhere are cancelled (allowed links go to
+    // the system browser) and pop-ups (target=_blank, window.open) are never created.
+    // Cancelling leaves the current page in place and starts no new load, so it can't loop.
+    private static void guardNavigation(WebEngine engine, int port, ExternalLinkOpener opener) {
+        engine.setCreatePopupHandler(features -> null);
+        Worker<Void> worker = engine.getLoadWorker();
+        worker.stateProperty().addListener((observable, previous, state) -> {
+            if (state != Worker.State.SCHEDULED) {
+                return;
+            }
+            NavigationPolicy.Decision decision = NavigationPolicy.decide(engine.getLocation(), port);
+            if (decision.action() == NavigationPolicy.Action.ALLOW) {
+                return;
+            }
+            Platform.runLater(worker::cancel);
+            decision.external().ifPresent(opener::open);
+        });
     }
 
     private static void loadIcon(Stage stage) {
