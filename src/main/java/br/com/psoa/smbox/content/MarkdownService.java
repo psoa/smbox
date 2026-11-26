@@ -35,8 +35,8 @@ import org.springframework.stereotype.Service;
  * {@code ==highlight==}) and renders it to sanitised HTML. Raw HTML is escaped, images
  * render as their alt text only, and the result always goes through {@link SafeHtmlPolicy}.
  *
- * <p>Blank lines follow the editor's encoding of empty paragraphs: two or more blank lines
- * between top-level blocks are one empty paragraph, and a paragraph holding only
+ * <p>Blank lines follow the editor's encoding of empty paragraphs: k blank lines between
+ * top-level blocks are floor((k - 1) / 2) empty paragraphs, and a paragraph holding only
  * {@code &nbsp;}/U+00A0 is another. So {@code A\n\n\n\n&nbsp;\n\nB} has two empty paragraphs.
  */
 @Service
@@ -148,8 +148,10 @@ public class MarkdownService {
         return true;
     }
 
-    // Two or more blank lines before a top-level block (other than the first) stand for one
-    // empty paragraph, which is how the editor writes the first of a run of empty paragraphs.
+    // k blank lines before a top-level block (other than the first) stand for floor((k - 1) / 2)
+    // empty paragraphs, which is how the editor (TipTap 3.35) reads them back: it writes one empty
+    // paragraph as "A\n\n\n\nB" and leaves two blank lines after a table with none.
+    // Leading empty paragraphs (written as leading blank lines) are not represented.
     private static void insertEmptyParagraphsForBlankRuns(Node document, String[] lines) {
         List<Node> blocks = new ArrayList<>();
         for (Node block = document.getFirstChild(); block != null; block = block.getNext()) {
@@ -166,7 +168,7 @@ public class MarkdownService {
                 blankLines++;
                 line--;
             }
-            if (blankLines >= 2) {
+            for (int empty = (blankLines - 1) / 2; empty > 0; empty--) {
                 block.insertBefore(new Paragraph());
             }
         }

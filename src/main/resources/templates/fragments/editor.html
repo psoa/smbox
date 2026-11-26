@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+    Rich text editor for the post content (design step 9). editor-page.js mounts TipTap in
+    [data-editor-surface], fills the real <textarea name="content"> on submit and hides it.
+    The whole block stays hidden if JavaScript does not start, so the textarea keeps working.
+    Styles: .smbox-editor / .ProseMirror rules in src/main/tailwind/input.css.
+-->
+<div th:fragment="editor" class="smbox-editor" data-editor hidden
+     th:attr="data-placeholder=#{editor.content.placeholder},data-label=#{field.content}">
+    <div class="editor-toolbar" role="toolbar" th:attr="aria-label=#{field.content}">
+        <button type="button" data-cmd="h2" th:title="#{editor.toolbar.h2}" th:attr="aria-label=#{editor.toolbar.h2}"><i class="fas fa-heading"></i><sub>2</sub></button>
+        <button type="button" data-cmd="h3" th:title="#{editor.toolbar.h3}" th:attr="aria-label=#{editor.toolbar.h3}"><i class="fas fa-heading"></i><sub>3</sub></button>
+        <span class="editor-separator"></span>
+        <button type="button" data-cmd="bold" th:title="#{editor.toolbar.bold}" th:attr="aria-label=#{editor.toolbar.bold}"><i class="fas fa-bold"></i></button>
+        <button type="button" data-cmd="toggleItalic" th:title="#{editor.toolbar.italic}" th:attr="aria-label=#{editor.toolbar.italic}"><i class="fas fa-italic"></i></button>
+        <button type="button" data-cmd="strike" th:title="#{editor.toolbar.strike}" th:attr="aria-label=#{editor.toolbar.strike}"><i class="fas fa-strikethrough"></i></button>
+        <button type="button" data-cmd="highlight" th:title="#{editor.toolbar.highlight}" th:attr="aria-label=#{editor.toolbar.highlight}"><i class="fas fa-highlighter"></i></button>
+        <button type="button" data-cmd="code" th:title="#{editor.toolbar.code}" th:attr="aria-label=#{editor.toolbar.code}"><i class="fas fa-code"></i></button>
+        <button type="button" data-cmd="link" th:title="#{editor.toolbar.link}" th:attr="aria-label=#{editor.toolbar.link}"><i class="fas fa-link"></i></button>
+        <span class="editor-separator"></span>
+        <button type="button" data-cmd="bullet" th:title="#{editor.toolbar.bullet}" th:attr="aria-label=#{editor.toolbar.bullet}"><i class="fas fa-list-ul"></i></button>
+        <button type="button" data-cmd="ordered" th:title="#{editor.toolbar.ordered}" th:attr="aria-label=#{editor.toolbar.ordered}"><i class="fas fa-list-ol"></i></button>
+        <button type="button" data-cmd="checklist" th:title="#{editor.toolbar.checklist}" th:attr="aria-label=#{editor.toolbar.checklist}"><i class="fas fa-list-check"></i></button>
+        <button type="button" data-cmd="quote" th:title="#{editor.toolbar.quote}" th:attr="aria-label=#{editor.toolbar.quote}"><i class="fas fa-quote-left"></i></button>
+        <button type="button" data-cmd="codeblock" th:title="#{editor.toolbar.codeblock}" th:attr="aria-label=#{editor.toolbar.codeblock}"><i class="fas fa-file-code"></i></button>
+        <button type="button" data-cmd="insertTable" th:title="#{editor.toolbar.table}" th:attr="aria-label=#{editor.toolbar.table}"><i class="fas fa-table"></i></button>
+        <span class="editor-separator"></span>
+        <button type="button" data-cmd="clear" th:title="#{editor.toolbar.clear}" th:attr="aria-label=#{editor.toolbar.clear}"><i class="fas fa-text-slash"></i></button>
+
+        <span class="editor-table-controls" data-table-controls hidden>
+            <span class="editor-separator"></span>
+            <button type="button" data-cmd="addRow" th:title="#{editor.table.addRow}" th:attr="aria-label=#{editor.table.addRow}"><i class="fas fa-plus"></i><i class="fas fa-grip-lines"></i></button>
+            <button type="button" data-cmd="removeRow" th:title="#{editor.table.removeRow}" th:attr="aria-label=#{editor.table.removeRow}"><i class="fas fa-minus"></i><i class="fas fa-grip-lines"></i></button>
+            <button type="button" data-cmd="addCol" th:title="#{editor.table.addCol}" th:attr="aria-label=#{editor.table.addCol}"><i class="fas fa-plus"></i><i class="fas fa-grip-lines-vertical"></i></button>
+            <button type="button" data-cmd="removeCol" th:title="#{editor.table.removeCol}" th:attr="aria-label=#{editor.table.removeCol}"><i class="fas fa-minus"></i><i class="fas fa-grip-lines-vertical"></i></button>
+            <button type="button" data-cmd="deleteTable" th:title="#{editor.table.delete}" th:attr="aria-label=#{editor.table.delete}"><i class="fas fa-trash-can"></i></button>
+        </span>
+    </div>
+
+    <div class="editor-link-popover" data-link-popover hidden>
+        <input type="text" data-link-input autocomplete="off" spellcheck="false"
+               th:placeholder="#{editor.link.placeholder}" th:attr="aria-label=#{editor.toolbar.link}">
+        <button type="button" data-link-action="apply" class="editor-link-primary" th:text="#{editor.link.apply}">Apply</button>
+        <button type="button" data-link-action="remove" th:title="#{editor.link.remove}" th:attr="aria-label=#{editor.link.remove}"><i class="fas fa-link-slash"></i></button>
+        <button type="button" data-link-action="open" th:title="#{editor.link.open}" th:attr="aria-label=#{editor.link.open}"><i class="fas fa-arrow-up-right-from-square"></i></button>
+        <p class="editor-message" data-link-error role="alert" hidden th:text="#{editor.link.invalid}">Only http(s) and mailto links are allowed.</p>
+    </div>
+
+    <div class="editor-surface font-serif text-lg leading-relaxed text-gray-800" data-editor-surface></div>
+    <p class="editor-message" data-empty-error role="alert" hidden th:text="#{validation.content.required}">Please write something before saving.</p>
+</div>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/editor.bundle.js}" defer></script>
+    <script th:src="@{/js/editor-page.js}" defer></script>
+</th:block>
+</body>
+</html>

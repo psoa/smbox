@@ -151,6 +151,7 @@ tasks.register('testEditorJs', com.github.gradle.node.npm.task.NpmTask) {
 	args = ['test']
 	inputs.dir("${frontendDir}/src")
 	inputs.dir("${frontendDir}/test")
+	inputs.dir('src/test/resources/editor-fixtures')
 	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
 	def marker = layout.buildDirectory.file('test-results/editor-js/passed')
 	outputs.file(marker)

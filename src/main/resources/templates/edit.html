@@ -22,6 +22,7 @@
 
         <div>
             <label for="content" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.content}">Content</label>
+            <div th:replace="~{fragments/editor :: editor}"></div>
             <textarea id="content" name="content" th:text="${editorMarkdown}" rows="15" th:placeholder="#{field.content.placeholder}" required
                 class="block w-full rounded-md border border-gray-300 px-3 py-3 font-serif text-lg leading-relaxed focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"></textarea>
             <p th:if="${#fields.hasErrors('content')}" th:errors="*{content}" class="mt-1 text-sm text-red-600">Content error</p>
@@ -56,6 +57,7 @@
             </div>
         </div>
     </form>
+    <th:block th:replace="~{fragments/editor :: scripts}"></th:block>
 </div>
 </body>
 </html>

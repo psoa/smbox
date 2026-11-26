@@ -51,4 +51,21 @@
             openExternally(url);
         }
     });
+
+    // Used by the editor's link popover ("Open"). Returns false if the URL is not allowed.
+    window.SmboxShell = Object.freeze({
+        openLink(href) {
+            let url;
+            try {
+                url = new URL(href);
+            } catch (e) {
+                return false;
+            }
+            if (!isAllowed(url)) {
+                return false;
+            }
+            openExternally(url);
+            return true;
+        }
+    });
 })();
