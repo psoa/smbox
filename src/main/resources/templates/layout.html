@@ -8,6 +8,8 @@
     <link th:href="@{/css/fonts.css}" rel="stylesheet">
     <link th:href="@{/css/app.css}" rel="stylesheet">
     <script th:src="@{/js/smbox-shell.js}" defer></script>
+    <script th:src="@{/js/dialog.js}" defer></script>
+    <script th:src="@{/js/lang-guard.js}" defer></script>
 </head>
 <body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased">
     <div class="md:flex">
@@ -49,11 +51,11 @@
             <div class="border-t border-gray-100 px-4 py-3">
                 <div class="flex items-center gap-2 text-xs text-gray-500">
                     <i class="fas fa-globe"></i>
-                    <a th:href="@{/posts(lang=en)}"
+                    <a th:href="@{/posts(lang=en)}" data-lang-switch="en"
                        class="rounded px-1.5 py-0.5 transition hover:text-indigo-600"
                        th:classappend="${#locale.language == 'en'} ? 'font-semibold text-indigo-600 bg-indigo-50' : ''">EN</a>
                     <span class="text-gray-300">|</span>
-                    <a th:href="@{/posts(lang=pt)}"
+                    <a th:href="@{/posts(lang=pt)}" data-lang-switch="pt"
                        class="rounded px-1.5 py-0.5 transition hover:text-indigo-600"
                        th:classappend="${#locale.language == 'pt'} ? 'font-semibold text-indigo-600 bg-indigo-50' : ''">PT</a>
                 </div>
@@ -70,5 +72,6 @@
             </footer>
         </div>
     </div>
+    <div th:replace="~{fragments/dialog :: dialog('lang-switch-dialog', #{lang.switch.title}, #{lang.switch.body}, #{lang.switch.stay}, #{lang.switch.anyway})}"></div>
 </body>
 </html>

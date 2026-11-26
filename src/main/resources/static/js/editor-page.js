@@ -3,15 +3,50 @@
 // and filled with the editor's Markdown on submit. If anything fails before that, the textarea
 // stays visible and usable. All user-visible strings come from the template (th:text, data-*).
 // No alert/confirm/prompt: they are not wired up in the WebView.
+//
+// It also registers window.smboxDirty() for lang-guard.js: true when the title or the content
+// differs from what the page opened with. Date and categories are ignored on purpose. Checked
+// only when asked (on a language-switch click), never per keystroke.
 (() => {
     'use strict';
 
-    const container = document.querySelector('[data-editor]');
     const textarea = document.getElementById('content');
-    if (!container || !textarea || !window.SmboxEditor) {
+    if (!textarea) {
         return;
     }
     const form = textarea.form;
+    const title = document.getElementById('subject');
+    const titleBaseline = title ? title.value : '';
+    // A page re-rendered after a validation error holds input that was never saved.
+    const unsavedOnLoad = form !== null && form.querySelector('[data-field-error]') !== null;
+    let submitted = false;
+
+    function trackChanges(contentChanged) {
+        window.smboxDirty = () => !submitted
+            && (unsavedOnLoad || (title !== null && title.value !== titleBaseline) || contentChanged());
+    }
+
+    // Plain textarea until (and unless) the editor starts.
+    const textareaBaseline = textarea.value;
+    trackChanges(() => textarea.value !== textareaBaseline);
+
+    function trackSubmit(blockSubmit) {
+        if (form) {
+            form.addEventListener('submit', (event) => {
+                if (blockSubmit && blockSubmit(event)) {
+                    event.preventDefault();
+                    return;
+                }
+                submitted = true;
+            });
+        }
+    }
+
+    const container = document.querySelector('[data-editor]');
+    if (!container || !window.SmboxEditor) {
+        trackSubmit(null);
+        return;
+    }
     const toolbar = container.querySelector('.editor-toolbar');
     const tableControls = container.querySelector('[data-table-controls]');
     const popover = container.querySelector('[data-link-popover]');
@@ -29,8 +64,14 @@
         });
     } catch (error) {
         console.error('Smbox editor failed to start; using the plain textarea', error);
+        trackSubmit(null);
         return;
     }
+
+    // The serializer normalises the loaded Markdown, so the baseline is the editor's own output
+    // right after loading: an untouched (e.g. converted legacy) post is not dirty.
+    const contentBaseline = editor.getMarkdown();
+    trackChanges(() => editor.getMarkdown() !== contentBaseline);
 
     container.hidden = false;
     textarea.hidden = true;
@@ -186,13 +227,13 @@
     });
     refreshToolbar();
 
-    form.addEventListener('submit', (event) => {
+    trackSubmit(() => {
         if (isEmpty()) {
-            event.preventDefault();
             emptyError.hidden = false;
             editor.commands.focus();
-            return;
+            return true;
         }
         textarea.value = editor.getMarkdown();
+        return false;
     });
 })();

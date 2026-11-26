@@ -402,3 +402,86 @@
 .ProseMirror .ProseMirror-gapcursor:after {
     border-top-color: #111827; /* gray-900 */
 }
+
+/* In-page dialog (templates/fragments/dialog.html, static/js/dialog.js). The confirm action of
+   every current dialog discards something (switch language, delete), so it uses the
+   destructive red-600 outline; cancel is the neutral, focused default. */
+.smbox-dialog:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.smbox-dialog .dialog-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.5); /* gray-900 */
+}
+
+.smbox-dialog .dialog-panel {
+    position: relative;
+    width: 100%;
+    max-width: 28rem;
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+.smbox-dialog .dialog-panel:focus {
+    outline: none;
+}
+
+.smbox-dialog .dialog-title {
+    margin: 0;
+    color: #111827; /* gray-900 */
+    font-family: Merriweather, ui-serif, Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.smbox-dialog .dialog-body {
+    margin: 0.75rem 0 0;
+    color: #4b5563; /* gray-600 */
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.smbox-dialog .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.smbox-dialog .dialog-actions button {
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db; /* gray-300 */
+    border-radius: 0.375rem;
+    color: #374151; /* gray-700 */
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.smbox-dialog .dialog-actions button:hover {
+    background-color: #f9fafb; /* gray-50 */
+}
+
+.smbox-dialog .dialog-actions button:focus-visible {
+    outline: 2px solid #6366f1; /* indigo-500 */
+    outline-offset: 2px;
+}
+
+.smbox-dialog .dialog-actions .dialog-confirm {
+    border-color: #fecaca; /* red-200 */
+    color: #dc2626; /* red-600 */
+}
+
+.smbox-dialog .dialog-actions .dialog-confirm:hover {
+    background-color: #fef2f2; /* red-50 */
+}
