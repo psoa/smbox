@@ -159,9 +159,13 @@ class MarkdownServiceTest {
     // Empty-paragraph encoding written by the editor (design §2.7.3).
     static Stream<Arguments> emptyParagraphs() {
         return Stream.of(
+            // k blank lines -> floor((k - 1) / 2) empty paragraphs, as TipTap reads them.
             arguments("A\n\nB", 0),
-            arguments("A\n\n\nB", 1),
+            arguments("A\n\n\nB", 0),
             arguments("A\n\n\n\nB", 1),
+            arguments("A\n\n\n\n\nB", 1),
+            arguments("A\n\n\n\n\n\nB", 2),
+            arguments("A\n\n\n\n\n\n\n\nB", 3),
             arguments("A\n\n\n\n&nbsp;\n\nB", 2),
             arguments("A\n\n\n\n&nbsp;\n\n&nbsp;\n\nB", 3),
             arguments("A\r\n\r\n\r\n\r\n&nbsp;\r\n\r\nB", 2),

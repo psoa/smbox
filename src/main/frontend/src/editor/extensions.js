@@ -1,31 +1,15 @@
 // TipTap extension set from docs/design/rich-text-editor.md §2.4, shared by the browser bundle
 // and the Node tests so both exercise exactly the same schema.
 import StarterKit from '@tiptap/starter-kit';
-import { Markdown } from '@tiptap/markdown';
 import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
-import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { TaskList, TaskItem } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
+import { markdownExtension } from './markdown.js';
+import { tableExtensions } from './tables.js';
+import { isAllowedUrl } from './urls.js';
 
-const ALLOWED_URL = /^(https?:\/\/[^\s/]|mailto:\S)/i;
-
-/** Only absolute http(s) URLs with a host and non-empty mailto links (same rule as the server). */
-export function isAllowedUrl(url) {
-    return typeof url === 'string' && ALLOWED_URL.test(url.trim());
-}
-
-// Every table has exactly one header row (GFM tables always do), so insertTable ignores
-// withHeaderRow and always creates one. There is no header toggle.
-const HeaderRowTable = Table.extend({
-    addCommands() {
-        const commands = this.parent?.() ?? {};
-        return {
-            ...commands,
-            insertTable: (options = {}) => commands.insertTable({ ...options, withHeaderRow: true }),
-        };
-    },
-});
+export { isAllowedUrl };
 
 export function buildExtensions({ placeholder = '' } = {}) {
     return [
@@ -47,13 +31,9 @@ export function buildExtensions({ placeholder = '' } = {}) {
         }),
         TaskList,
         TaskItem.configure({ nested: true }),
-        HeaderRowTable.configure({ resizable: false }),
-        TableRow,
-        // Paragraph-only cells (§2.4).
-        TableCell.extend({ content: 'paragraph' }),
-        TableHeader.extend({ content: 'paragraph' }),
+        ...tableExtensions(),
         Placeholder.configure({ placeholder }),
-        Markdown.configure({ markedOptions: { gfm: true } }),
+        markdownExtension(),
     ];
 }
 
