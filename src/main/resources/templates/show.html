@@ -16,7 +16,8 @@
 
         <hr class="mb-6 border-gray-200">
 
-        <div class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${post.content}">
+        <div th:if="${post.markdown}" class="md-content font-serif text-lg leading-relaxed text-gray-800" th:utext="${renderedHtml}"></div>
+        <div th:unless="${post.markdown}" class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${post.content}">
             Post content will appear here...
         </div>
 
@@ -30,13 +31,14 @@
                 <a th:href="@{/edit/{id}(id=${post.id})}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
                 </a>
-                <a th:href="@{/delete/{id}(id=${post.id})}" th:attr="onclick=|return confirm('${#messages.msg('post.delete.confirm')}')|"
+                <a th:href="@{/delete/{id}(id=${post.id})}" data-confirm-dialog="delete-dialog"
                    class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">
                     <i class="fas fa-trash"></i><span th:text="#{action.delete}">Delete</span>
                 </a>
             </div>
         </footer>
     </article>
+    <div th:replace="~{fragments/dialog :: dialog('delete-dialog', #{action.delete}, #{post.delete.confirm}, #{action.cancel}, #{action.delete})}"></div>
 </div>
 </body>
 </html>

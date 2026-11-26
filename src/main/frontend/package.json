@@ -1,0 +1,28 @@
+{
+  "name": "smbox-editor",
+  "private": true,
+  "description": "Smbox rich text editor (TipTap), bundled into src/main/resources/static/js/editor.bundle.js. Built by ./gradlew buildEditorJs.",
+  "type": "module",
+  "scripts": {
+    "build": "npm run bundle && npm run notices",
+    "bundle": "esbuild src/editor/index.js --bundle --minify --format=iife --global-name=SmboxEditor --target=es2020 --charset=utf8 --legal-comments=none --metafile=build/meta.json --outfile=../resources/static/js/editor.bundle.js",
+    "notices": "node scripts/third-party-notices.mjs build/meta.json scripts/java-notices.txt ../resources/THIRD-PARTY-NOTICES.txt",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.0",
+    "@tiptap/extension-highlight": "3.35.0",
+    "@tiptap/extension-link": "3.35.0",
+    "@tiptap/extension-list": "3.35.0",
+    "@tiptap/extension-table": "3.35.0",
+    "@tiptap/extensions": "3.35.0",
+    "@tiptap/markdown": "3.35.0",
+    "@tiptap/pm": "3.35.0",
+    "@tiptap/starter-kit": "3.35.0",
+    "marked": "17.0.6"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4"
+  }
+}

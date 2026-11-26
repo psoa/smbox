@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.5.16'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.github.node-gradle.node' version '7.1.0'
 }
 
 group = 'br.com.psoa.smbox'
@@ -22,6 +23,7 @@ springBoot {
 }
 
 def javafxVersion = '25.0.4'
+def commonmarkVersion = '0.33.0'
 def javafxClassifier = {
 	def os = System.getProperty('os.name').toLowerCase()
 	def arch = System.getProperty('os.arch').toLowerCase()
@@ -35,6 +37,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.hibernate.orm:hibernate-community-dialects'
 	implementation 'org.xerial:sqlite-jdbc:3.45.2.0'
+	implementation "org.commonmark:commonmark:${commonmarkVersion}"
+	implementation "org.commonmark:commonmark-ext-gfm-tables:${commonmarkVersion}"
+	implementation "org.commonmark:commonmark-ext-gfm-strikethrough:${commonmarkVersion}"
+	implementation "org.commonmark:commonmark-ext-task-list-items:${commonmarkVersion}"
+	implementation 'com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer:20240325.1'
 	implementation 'org.springframework.boot:spring-boot-starter-data-rest'
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -53,7 +60,23 @@ dependencies {
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+	useJUnitPlatform {
+		excludeTags 'benchmark'
+	}
+}
+
+// Slow performance checks tagged @Tag("benchmark"), excluded from the default test run.
+tasks.register('benchmark', Test) {
+	description = 'Runs the tests tagged "benchmark".'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform {
+		includeTags 'benchmark'
+	}
+	testLogging {
+		showStandardStreams = true
+	}
 }
 
 def tailwindVersion = '3.4.19'
@@ -96,8 +119,60 @@ tasks.register('buildTailwindCss', Exec) {
 		'--minify'
 }
 
+// Rich text editor (TipTap) bundle. The first build downloads Node and the npm packages, so it
+// needs network access (like the Tailwind CLI); afterwards the tasks are up to date offline.
+node {
+	download = true
+	version = '24.22.3' // LTS "Krypton", ships npm 11.19.1
+	npmInstallCommand = 'ci'
+	nodeProjectDir = file('src/main/frontend')
+}
+
+def frontendDir = 'src/main/frontend'
+
+// Writes the committed static/js/editor.bundle.js (es2020, minified) and THIRD-PARTY-NOTICES.txt.
+tasks.register('buildEditorJs', com.github.gradle.node.npm.task.NpmTask) {
+	group = 'build'
+	description = 'Bundles the TipTap editor with esbuild and regenerates THIRD-PARTY-NOTICES.txt.'
+	dependsOn 'npmInstall'
+	args = ['run', 'build']
+	inputs.dir("${frontendDir}/src")
+	inputs.dir("${frontendDir}/scripts")
+	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
+	outputs.file('src/main/resources/static/js/editor.bundle.js')
+	outputs.file('src/main/resources/THIRD-PARTY-NOTICES.txt')
+}
+
+// Frontend unit tests (node --test + happy-dom). Part of `check`, not of `test`.
+tasks.register('testEditorJs', com.github.gradle.node.npm.task.NpmTask) {
+	group = 'verification'
+	description = 'Runs the editor unit tests with node --test.'
+	dependsOn 'npmInstall'
+	args = ['test']
+	inputs.dir("${frontendDir}/src")
+	inputs.dir("${frontendDir}/test")
+	inputs.dir('src/test/resources/editor-fixtures')
+	// Page scripts tested by the frontend tests. Listed one by one: the directory also holds
+	// buildEditorJs's output, which Gradle would flag as an undeclared dependency.
+	inputs.files('src/main/resources/static/js/dialog.js', 'src/main/resources/static/js/lang-guard.js',
+		'src/main/resources/static/js/editor-page.js')
+	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
+	def marker = layout.buildDirectory.file('test-results/editor-js/passed')
+	outputs.file(marker)
+	doLast {
+		def file = marker.get().asFile
+		file.parentFile.mkdirs()
+		file.text = 'passed\n'
+	}
+}
+
+tasks.named('check') {
+	dependsOn 'testEditorJs'
+}
+
 tasks.named('processResources') {
 	dependsOn 'buildTailwindCss'
+	dependsOn 'buildEditorJs'
 }
 
 
