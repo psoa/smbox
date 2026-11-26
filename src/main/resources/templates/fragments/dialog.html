@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+    In-page modal dialog (design step 10). The WebView has no alert/confirm/prompt handlers, so
+    every question is asked here. static/js/dialog.js opens it by id and resolves true for the
+    confirm button and false for cancel, Escape or a click outside. Styles: .smbox-dialog rules
+    in src/main/tailwind/input.css.
+-->
+<div th:fragment="dialog(id, title, body, cancelLabel, confirmLabel)" class="smbox-dialog" th:id="${id}" data-dialog hidden>
+    <div class="dialog-backdrop" data-dialog-cancel></div>
+    <div class="dialog-panel" role="dialog" aria-modal="true" tabindex="-1"
+         th:attr="aria-labelledby=${id + '-title'},aria-describedby=${id + '-body'}">
+        <h2 class="dialog-title" th:id="${id + '-title'}" th:text="${title}">Title</h2>
+        <p class="dialog-body" th:id="${id + '-body'}" th:text="${body}">Body</p>
+        <div class="dialog-actions">
+            <button type="button" class="dialog-cancel" data-dialog-cancel th:text="${cancelLabel}">Cancel</button>
+            <button type="button" class="dialog-confirm" data-dialog-confirm th:text="${confirmLabel}">Confirm</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
