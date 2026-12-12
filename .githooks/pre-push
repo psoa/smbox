@@ -1,18 +1,8 @@
 #!/usr/bin/env bash
-# Smbox pre-push hook (any tool): the full verification must pass before pushing.
+# Smbox pre-push hook (any tool): the full verification must pass before pushing (any branch).
 # Enable once per clone: git config core.hooksPath .githooks
 # Skip in an emergency with: git push --no-verify  (CI still runs it).
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
-
-# Refuse direct pushes to main/develop: they change through pull requests.
-while read -r _local_ref _local_sha remote_ref _remote_sha; do
-  case "$remote_ref" in
-    refs/heads/main|refs/heads/develop)
-      echo "pre-push: push a feature/fix branch and open a pull request instead of pushing to ${remote_ref#refs/heads/}." >&2
-      echo "          (Releases merge develop into main through a PR.)" >&2
-      exit 1 ;;
-  esac
-done
 
 "$root/scripts/verify.sh"

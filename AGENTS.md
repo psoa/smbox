@@ -27,9 +27,10 @@ idea → intent.md (Plan) → spec.md (Design) → plan.md (Build) → code + te
 4. **Bug fixes are failing-test-first.** Commit a test that reproduces the bug, run
    `scripts/test-lock.sh on`, and fix production code only. Do not edit `src/test/` while
    `.smbox-test-lock` exists. Run `scripts/test-lock.sh off` at the end.
-5. **Branches.** Use `feature/<name>` or `fix/<name>` from `develop`, with a PR into `develop`. Never
-   commit or push to `main`/`develop` directly. Never merge, and never approve your own work.
-   Reviews follow `REVIEW.md`.
+5. **Branches.** Agents use `feature/<name>` or `fix/<name>` from `develop` and push to or merge into
+   `main`/`develop` only when the user asks. This is a one-person project, so the user needs no
+   approval to merge or push to `main`. Review is optional. When it is done, it follows `REVIEW.md` and
+   comes from a different session than the author.
 6. **Policies** in `docs/policies/` apply to every change: `i18n.md`, `database.md`,
    `desktop-webview.md`. Read the ones your change touches before you start.
 7. **Done means verified.** Run `scripts/verify.sh` and show the result. A healthy run ends with
@@ -51,8 +52,7 @@ Pick the role that matches your task and follow its card. The cards are plain Ma
 
 ### Guardrails
 - Git hooks for any tool: `git config core.hooksPath .githooks` (once per clone). `pre-commit` checks
-  i18n parity and refuses database files. `pre-push` refuses pushes to `main`/`develop` and runs
-  `scripts/verify.sh`.
+  i18n parity and refuses database files. `pre-push` runs `scripts/verify.sh`.
 - CI: `.github/workflows/ci.yml` runs `scripts/verify.sh` on every PR and checks that generated
   files are up to date.
 - Claude Code only: hooks in `.claude/settings.json` (DB protection, generated-file protection, test

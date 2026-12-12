@@ -35,7 +35,7 @@ ships, update the affected baseline files in the same PR.
 | Build | `plan.md` | Agent, in plan mode / read-only | User sets `Status: accepted` | plan accepted |
 | Build | Code + tests | Agent | `scripts/verify.sh` passes | verify green |
 | Test | Test evidence in the PR | Agent (not the one that wrote the code, when possible) | Every acceptance criterion maps to a test or a manual check | evidence complete |
-| Deploy | Pull request | Agent opens it, a reviewer agent reviews against `REVIEW.md` | User merges. Agents never merge. | merged |
+| Deploy | Pull request (or direct merge) | Agent opens it; review against `REVIEW.md` is optional | User merges, no approval needed (solo project). Agents merge only when asked. | merged |
 
 Rules:
 
@@ -50,8 +50,9 @@ Rules:
    without editing that test (see "Bug fixes" below).
 5. **"Done" means verified.** Run `scripts/verify.sh` and show its output. A change is not done
    because the code compiles.
-6. **The author does not approve its own work.** Review is done by another agent session (or the
-   user) following `REVIEW.md`.
+6. **Review is optional (solo project).** The user can merge or push to `main` without approval.
+   When a review is wanted (`/smbox-review`), it is done by another agent session following
+   `REVIEW.md`, never by the session that wrote the code.
 7. **Recurring mistakes become rules.** When an agent makes the same mistake twice, add it to the
    "Things agents get wrong" list in `AGENTS.md` (and `CLAUDE.md`), or to a policy in `docs/policies/`.
 
@@ -81,9 +82,11 @@ role descriptions: they are plain Markdown.
 
 ## Branches and pull requests
 
-- Never commit directly to `main` or `develop`. Work on `feature/<name>` or `fix/<name>`, created from
-  `develop`.
-- Open a PR into `develop`. Releases merge `develop` into `main`.
+- This is a one-person project: the user may commit, merge or push to `main` and `develop` directly,
+  with no approval step.
+- Agents work on `feature/<name>` or `fix/<name>`, created from `develop`, and push to or merge into
+  `main`/`develop` only when the user asks.
+- Usual flow: a PR into `develop` (or a direct merge), then `develop` into `main` for a release.
 - The PR description links the feature folder and includes the verification output and the
   acceptance-criteria → test mapping (see `.github/pull_request_template.md`).
 - CI (`.github/workflows/ci.yml`) runs `scripts/verify.sh` on every PR.
@@ -107,7 +110,7 @@ git config core.hooksPath .githooks
 ```
 
 - `pre-commit`: i18n key parity, and refuses to commit SQLite databases or backups.
-- `pre-push`: runs `scripts/verify.sh`.
+- `pre-push`: runs `scripts/verify.sh` (any branch, including `main`; skip with `--no-verify`).
 
 Claude Code also loads the hooks in `.claude/settings.json` (database protection, the test lock,
 generated-file protection and the i18n check after edits).

@@ -1,7 +1,8 @@
 # Review guide
 
 How every Smbox pull request is reviewed, by an agent (`smbox-reviewer`, `/smbox-review`, or any other
-tool) or by a person. The author of a change never approves it. Only the user merges.
+tool) or by a person, when the user asks for a review. Review is optional: this is a one-person
+project and the user merges without an approval step. The session that wrote a change never reviews it.
 
 Inputs: the diff (`git diff develop...HEAD` or `gh pr diff <n>`), the feature's `spec.md` and `plan.md`
 in `docs/features/<name>/`, `docs/policies/`, and the CI result.

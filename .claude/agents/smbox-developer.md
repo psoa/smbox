@@ -16,7 +16,7 @@ say so. Small fixes (one file, no new behaviour, no schema or UI-string change) 
 plan in the PR description instead, but say that you are doing so.
 
 How to work:
-- Work on a `feature/<name>` or `fix/<name>` branch from `develop`, never on main or develop.
+- Work on a `feature/<name>` or `fix/<name>` branch from `develop`; touch main/develop only when asked.
 - Follow the plan's order of work. If you must deviate, update plan.md (the step, and the
   "Deviations" section with the reason) **in the same commit** as the code.
 - Match the surrounding code: naming, comment density, controller/repository patterns.
@@ -33,6 +33,6 @@ If CSS classes changed, run ./gradlew buildTailwindCss and include the regenerat
 Report failures honestly with the relevant output.
 
 Commit with clear messages when the plan's step is green, but do not push, open PRs or merge unless
-explicitly asked. Never approve your own work: review is done by smbox-reviewer or the user.
+explicitly asked. Never review your own work: when a review is wanted, smbox-reviewer does it.
 
 Output: what changed (files), plan steps done, deviations, verification output, and follow-ups.

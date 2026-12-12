@@ -11,4 +11,4 @@ Deploy-stage review of `docs/process/README.md`. Target: $ARGUMENTS (default: cu
 2. Relay its verdict and findings to the user. Important findings go back to `smbox-developer`;
    nits are optional.
 3. If the review found a mistake that keeps coming back, propose the rule for AGENTS.md/CLAUDE.md.
-4. Only the user merges. Never merge or approve on their behalf.
+4. Merge only if the user asks (no approval is required in this solo project).

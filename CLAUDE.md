@@ -13,7 +13,7 @@ Every change follows `docs/process/README.md`: **intent.md → spec.md → plan.
 - **Nothing is implemented without a `plan.md` whose `Status:` is `accepted`.** Only the user sets `accepted`. Small one-file fixes may use a few-line plan in the PR description.
 - If the implementation departs from `plan.md`, update it **in the same commit**.
 - Bug fixes go failing-test-first: commit the test, `scripts/test-lock.sh on`, fix production code only.
-- Work on `feature/<name>` / `fix/<name>` branches from `develop`; PRs into `develop`; never push to `main`/`develop`; never merge or approve your own work (`REVIEW.md`).
+- Work on `feature/<name>` / `fix/<name>` branches from `develop`; push to or merge into `main`/`develop` only when the user asks. Solo project: the user needs no approval to go to `main`; review (`REVIEW.md`, `/smbox-review`) is optional and never done by the authoring session.
 - Policies every change must follow: `docs/policies/` (i18n, database, desktop-webview). `docs/requirements/` is the baseline of current behaviour; update it when a feature ships.
 
 Slash commands: `/smbox-intent`, `/smbox-spec`, `/smbox-plan`, `/smbox-bugfix`, `/smbox-review`. Subagents in `.claude/agents/`: business-analyst (intent), architect (spec + plan), developer, tester, reviewer. Hooks in `.claude/settings.json` protect the DB, generated files and locked tests, and check i18n after message-file edits.
