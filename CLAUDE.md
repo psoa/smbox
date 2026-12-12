@@ -4,13 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Smbox** is a personal brainstorming notes **desktop** app: Spring Boot 3.5.16 + Thymeleaf + SQLite, shown in a JavaFX WebView. Single-module Gradle project (Java 25 toolchain, OpenJFX 25). Runs on Linux and Windows. `AGENTS.md` has a longer per-class reference.
+**Smbox** is a personal brainstorming notes **desktop** app: Spring Boot 3.5.16 + Thymeleaf + SQLite, shown in a JavaFX WebView. Single-module Gradle project (Java 25 toolchain, OpenJFX 25). Runs on Linux and Windows. `AGENTS.md` is the tool-neutral guide (shared with other agents such as Grok) and has a longer per-class reference.
+
+## Workflow (AI-native SDLC)
+
+Every change follows `docs/process/README.md`: **intent.md → spec.md → plan.md → code + tests → PR review → merge**, one folder per feature in `docs/features/<name>/` (templates in `docs/process/templates/`). The rules that matter most:
+
+- **Nothing is implemented without a `plan.md` whose `Status:` is `accepted`.** Only the user sets `accepted`. Small one-file fixes may use a few-line plan in the PR description.
+- If the implementation departs from `plan.md`, update it **in the same commit**.
+- Bug fixes go failing-test-first: commit the test, `scripts/test-lock.sh on`, fix production code only.
+- Work on `feature/<name>` / `fix/<name>` branches from `develop`; PRs into `develop`; never push to `main`/`develop`; never merge or approve your own work (`REVIEW.md`).
+- Policies every change must follow: `docs/policies/` (i18n, database, desktop-webview). `docs/requirements/` is the baseline of current behaviour; update it when a feature ships.
+
+Slash commands: `/smbox-intent`, `/smbox-spec`, `/smbox-plan`, `/smbox-bugfix`, `/smbox-review`. Subagents in `.claude/agents/`: business-analyst (intent), architect (spec + plan), developer, tester, reviewer. Hooks in `.claude/settings.json` protect the DB, generated files and locked tests, and check i18n after message-file edits.
+
+## Verification (required before saying "done")
+
+```bash
+scripts/verify.sh      # i18n key parity + ./gradlew check (JUnit + editor JS tests); exits non-zero on failure
+```
+
+A healthy run ends with `BUILD SUCCESSFUL` and `verify: OK`. Show the output. Use `./gradlew test --tests ...` while iterating, `scripts/verify.sh` at the end.
 
 ## Commands
 
 ```bash
 ./gradlew bootRun                                   # opens the JavaFX window (devtools hot reload)
 ./gradlew test                                      # JUnit 5
+./gradlew check                                     # test + testEditorJs (frontend node --test)
+./gradlew buildEditorJs                             # rebuild static/js/editor.bundle.js (also runs on processResources)
 ./gradlew test --tests br.com.psoa.smbox.SmboxPathsTest   # single test class (append .methodName for one method)
 ./gradlew buildTailwindCss                          # rebuild static/css/app.css (also runs on processResources)
 ./gradlew exportJar [-PexportDir=<path>]            # bootJar copied to ~/app/smbox/smbox.jar by default
@@ -42,12 +64,13 @@ JavaFX is bundled as ordinary classpath jars (classifier chosen from the **build
 ### Persistence
 
 - `Post.date` is a `String` in `yyyy-MM-dd` (search matches against this string). A new post defaults to today's date and the subject `"Brainstorm dd/MM/yyyy"`.
+- **Rule: never delete the database file (`~/smbox/data/smbox.db`) or delete its data.** Before any change to it (manual SQL, schema edits, anything that writes to it outside normal app use), copy it to a timestamped backup next to it, e.g. `smbox.db.bak-YYYYMMDD-HHMMSS`. Then apply the change and validate it. If validation fails, restore the backup over the DB. If it passes, keep the change and leave the backup in place as a safety copy.
 - There are no migrations. The schema is managed by `spring.jpa.hibernate.ddl-auto=update`, which must stay set: Spring Boot treats SQLite as a non-embedded DB and defaults to `none`, so a fresh DB would get no tables. `update` only adds tables and columns. Renames and drops need manual SQL against `~/smbox/data/smbox.db`.
 
 ### i18n
 
 - All UI strings are message keys (`#{...}`) in `messages.properties` (English) and `messages_pt.properties`. Add new keys to **both** files.
-- The locale is switched with `?lang=xx` (`LocaleChangeInterceptor`) and stored in the `smbox-locale` cookie. The default is English.
+- The locale is switched with `?lang=xx` (`LocaleChangeInterceptor`) and saved by `FileLocaleResolver` in `~/smbox/settings.properties` (via `AppSettings`), because the WebView's cookies only live in memory. The default is English; never fall back to the OS language.
 - Templates format dates with the `localizedDateFormatter` bean (`LocalizedDateFormatter.formatIsoDate(isoDate, locale)`).
 
 ## UI conventions
@@ -55,3 +78,14 @@ JavaFX is bundled as ordinary classpath jars (classifier chosen from the **build
 - Templates in `src/main/resources/templates/` wrap their content in `layout.html` via `th:fragment="layout (content, pageTitle)"`. The layout has a fixed `w-64` left sidebar (categories + "Add New" links, stacked above the content below `md`), `md:pl-64` main content capped at `max-w-3xl`, and a footer. There is no top navbar.
 - Tailwind source is `src/main/tailwind/input.css`. It scans `templates/**/*.html`, so a class that appears only in Java code won't be generated. The generated `static/css/app.css` is committed. `font-sans` = Inter (UI), `font-serif` = Merriweather (titles/content). FontAwesome 6.0.0 and the fonts are self-hosted under `static/`, so the app makes no CDN calls.
 - Accent color is `indigo-600`, success actions (save/publish) use `emerald-600`, and destructive actions use a `red-600` outline.
+
+## Things Claude gets wrong
+
+Add a line here when the same mistake happens twice (keep `AGENTS.md` in sync).
+
+- Using `alert`/`confirm`/`prompt` in page JS: they don't work in the JavaFX WebView. Use the `dialog.js` fragment.
+- Adding a Tailwind class only in Java or JS: it isn't generated. Put it in a template and run `buildTailwindCss`.
+- Adding a message key to one properties file only. Both, same commit, real pt-BR text.
+- Hand-editing `app.css`, `editor.bundle.js` or `THIRD-PARTY-NOTICES.txt` instead of rebuilding them.
+- Tests that start Spring without `@TempDir` for `user.home`: they would touch the real `~/smbox`.
+- Trusting `AGENTS.md`/docs over the code when they disagree: check the code, then fix the doc.
