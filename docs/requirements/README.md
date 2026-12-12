@@ -3,9 +3,12 @@
 This folder holds Smbox's requirements, one file per feature area. The "current behaviour" documents
 are **retroactive**: they describe what the app does today (as read from the code in November 2026),
 including its quirks. Planned features have their own files and are summarised in a "Planned change"
-section of each affected area. New feature requirements should be added here as `<short-kebab-name>.md`
-using the same structure (Problem / goal, User stories, Acceptance criteria, Out of scope, Open questions)
-and linked from this index.
+section of each affected area.
+
+**New features no longer start here.** They follow [the process](../process/README.md): one folder per
+feature in [`docs/features/`](../features/README.md) with `intent.md` → `spec.md` → `plan.md`. This folder
+is the **baseline**: when a feature ships, its PR updates the affected area files below so they keep
+describing what the app does today.
 
 ## Current behaviour (retroactive)
 
@@ -43,6 +46,6 @@ These are the most user-visible findings from the review. Details are in the lin
 
 ## Test coverage today
 
-Only two automated tests exist: `SmboxPathsTest` (data folder creation and the JDBC URL) and
-`SingleInstanceTest` (a second lock attempt fails). None of the web behaviour in these documents is
-covered by automated tests yet. `AGENTS.md` still says "No existing tests present", which is out of date.
+Written in November 2026, before the rich text work. At that point only `SmboxPathsTest` and
+`SingleInstanceTest` existed. The rich text feature has since added MockMvc integration tests (`*IT`),
+content unit tests, i18n parity and frontend tests. See `src/test/` and `src/main/frontend/test/`.

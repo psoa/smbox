@@ -34,3 +34,12 @@ out
 .settings/
 bin/
 build/
+
+# Claude Code: per-user settings and agent worktrees (shared config lives in .claude/settings.json)
+.claude/settings.local.json
+.claude/worktrees/
+# Test lock for failing-test-first bug fixes (scripts/test-lock.sh)
+.smbox-test-lock
+# Never commit user databases (docs/policies/database.md)
+*.db
+*.db.bak-*
