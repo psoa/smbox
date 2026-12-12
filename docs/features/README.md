@@ -7,6 +7,6 @@ One folder per feature, following [the process](../process/README.md):
 | Feature | Folder | Status | Branch / PR |
 |---|---|---|---|
 | Rich text editing with language-aware spell checking | Written before this process: [requirement](../requirements/rich-text-editing.md) (≈ intent + spec requirements), [design](../design/rich-text-editor.md) (≈ spec design + plan) | Shipped (steps 1–10 merged into `main`) | — |
-| Keep the post list filter when coming back from a post | [keep-list-filter/](keep-list-filter/intent.md) | intent | — |
+| Keep the post list filter when coming back from a post | [keep-list-filter/](keep-list-filter/spec.md) | spec | `feature/keep-list-filter` |
 
 Status values: `intent`, `spec`, `plan`, `in progress`, `in review`, `shipped`, `dropped`.
