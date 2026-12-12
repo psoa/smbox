@@ -139,7 +139,10 @@ public class PostController {
 
     @PostMapping("/edit")
     public String editPost(@ModelAttribute("post") Post post, BindingResult result,
-            @RequestParam(required = false) List<Long> categoryIds, Model model) {
+            @RequestParam(required = false) List<Long> categoryIds,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category, Model model) {
+      ListFilter filter = ListFilter.of(search, category);
       post.setCategories(new HashSet<>(categoryRepository.findAllById(
               categoryIds != null ? categoryIds : Collections.emptyList())));
       validate(post, result);
@@ -150,7 +153,7 @@ public class PostController {
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
       postRepository.save(post);
-      return "redirect:/posts";
+      return "redirect:" + filter.listUrl();
     }
 
     // Content counts as empty when it has no visible text (only formatting, an empty table

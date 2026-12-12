@@ -171,6 +171,14 @@ class ListFilterFlowIT {
         assertEquals("/delete/" + id, HtmlLinks.deleteHref(show));
         assertNoCategoryState(show);
 
+        String form = page(get("/edit/" + id).param("category", raw));
+        assertNull(HtmlLinks.hiddenValue(form, "category"));
+        assertEquals("/posts", cancelHref(form));
+        assertEquals("/" + id, previewHref(form));
+        mockMvc.perform(update(f.post(), f.post().getSubject(), f.category()).param("category", raw))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/posts"));
+
         mockMvc.perform(get("/delete/" + id).param("category", raw))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/posts"));
@@ -297,6 +305,17 @@ class ListFilterFlowIT {
         assertEquals(term, HtmlLinks.searchBoxValue(list));
         assertEquals(results, cardTitles(list));
 
+        // card Edit -> Update
+        String form = page(cardEditHref(card(original, post)));
+        assertEquals(term, HtmlLinks.hiddenValue(form, "search"));
+        String updated = mockMvc.perform(update(post, post.getSubject(), category)
+                .param("search", HtmlLinks.hiddenValue(form, "search")))
+            .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertEquals(back, updated);
+        list = page(updated);
+        assertEquals(term, HtmlLinks.searchBoxValue(list));
+        assertEquals(results, cardTitles(list));
+
         // Delete redirect
         String location = follow(HtmlLinks.deleteHref(page(titleHref(card(original, doomed)))));
         assertEquals(back, location);
@@ -337,7 +356,108 @@ class ListFilterFlowIT {
         assertEquals("/posts", backHref(show));
         assertEquals("/edit/" + id, showEditHref(show));
         assertEquals("/delete/" + id, HtmlLinks.deleteHref(show));
+
+        String form = page("/edit/" + id);
+        assertEquals("/posts", cancelHref(form));
+        assertEquals("/" + id, previewHref(form));
+        assertNull(HtmlLinks.hiddenValue(form, "search"));
+        assertNull(HtmlLinks.hiddenValue(form, "category"));
+        mockMvc.perform(update(f.post(), f.post().getSubject(), f.category()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/posts"));
+
         assertEquals("/posts", follow("/delete/" + id));
+    }
+
+    // --- edit form, Update and Preview (criteria 7, 8, 9, 10, 11, 18, 19, 23, 24) ---
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void cancelReturnsToTheFilteredList(Variant variant) throws Exception {
+        Fixture f = fixture();
+        String query = variant.query(f);
+        String form = page(cardEditHref(card(page("/posts?" + query), f.post())));
+
+        String cancel = cancelHref(form);
+        assertEquals("/posts?" + query, cancel);
+        assertFilteredListState(page(cancel), variant, f, 1);
+        assertEquals(f.post().getSubject(), postRepository.findById(f.post().getId()).orElseThrow().getSubject());
+    }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void updateRedirectsToTheFilteredList(Variant variant) throws Exception {
+        Fixture f = fixture();
+        String query = variant.query(f);
+        String form = page("/edit/" + f.post().getId() + "?" + query);
+        String subject = "Match " + f.word() + " edited";
+
+        String location = mockMvc.perform(withHiddenFilter(update(f.post(), subject, f.category()), form))
+            .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertEquals("/posts?" + query, location);
+        assertEquals(subject, postRepository.findById(f.post().getId()).orElseThrow().getSubject());
+        String list = page(location);
+        assertTrue(list.contains(">" + subject + "</a>"));
+        assertFilteredListState(list, variant, f, 1);
+    }
+
+    @Test
+    void updateKeepsTheFilterWhenThePostNoLongerMatches() throws Exception {
+        // category unticked
+        Fixture f = fixture();
+        String form = page("/edit/" + f.post().getId() + "?category=" + f.category().getId());
+        String location = mockMvc.perform(withHiddenFilter(update(f.post(), f.post().getSubject(), null), form))
+            .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertEquals("/posts?category=" + f.category().getId(), location);
+        String list = page(location);
+        assertFalse(list.contains(f.post().getSubject() + "</a>"));
+        assertTrue(list.contains("No matches found"));
+
+        // search word removed
+        Fixture g = fixture();
+        form = page("/edit/" + g.post().getId() + "?search=" + g.word());
+        location = mockMvc.perform(withHiddenFilter(update(g.post(), "Renamed", g.category()), form))
+            .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
+        assertEquals("/posts?search=" + g.word(), location);
+        list = page(location);
+        assertFalse(list.contains(">Renamed</a>"));
+        assertTrue(list.contains("No matches found"));
+        assertEquals(g.word(), HtmlLinks.searchBoxValue(list));
+    }
+
+    @Test
+    void rejectedUpdateKeepsTheFilter() throws Exception {
+        Fixture f = fixture();
+        long id = f.post().getId();
+        String query = Variant.BOTH.query(f);
+        String form = page("/edit/" + id + "?" + query);
+
+        String rejected = page(withHiddenFilter(update(f.post(), " ", f.category()), form));
+        assertTrue(rejected.contains("data-field-error"), "validation error shown");
+        assertEquals(f.word(), HtmlLinks.hiddenValue(rejected, "search"));
+        assertEquals(f.category().getId().toString(), HtmlLinks.hiddenValue(rejected, "category"));
+        assertEquals("/posts?" + query, cancelHref(rejected));
+        assertEquals("/" + id + "?" + query, previewHref(rejected));
+
+        mockMvc.perform(withHiddenFilter(update(f.post(), f.post().getSubject(), f.category()), rejected))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/posts?" + query));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void previewKeepsTheFilter(Variant variant) throws Exception {
+        Fixture f = fixture();
+        long id = f.post().getId();
+        String query = variant.query(f);
+
+        String preview = previewHref(page("/edit/" + id + "?" + query));
+        assertEquals("/" + id + "?" + query, preview);
+        String show = page(preview);
+        assertEquals("/posts?" + query, backHref(show));
+        assertEquals("/edit/" + id + "?" + query, showEditHref(show));
+        assertEquals("/delete/" + id + "?" + query, HtmlLinks.deleteHref(show));
+        assertFilteredListState(page(backHref(show)), variant, f, 1);
     }
 
     @ParameterizedTest
@@ -350,11 +470,42 @@ class ListFilterFlowIT {
         assertStaysInTheApp(page("/posts?" + query));
         String show = page("/" + f.post().getId() + "?" + query);
         assertStaysInTheApp(show);
+        String form = page("/edit/" + f.post().getId() + "?" + query);
+        assertStaysInTheApp(form);
+        String updated = mockMvc.perform(withHiddenFilter(update(f.post(), f.post().getSubject(), f.category()), form))
+            .andReturn().getResponse().getRedirectedUrl();
+        assertTrue(updated.startsWith("/posts?search=") && !updated.contains("//"), updated);
         String location = follow(HtmlLinks.deleteHref(show));
         assertTrue(location.startsWith("/posts?search=") && !location.contains("//"), location);
     }
 
     // --- helpers ---
+
+    /** POST /edit for a post, as the edit form sends it (no filter fields). */
+    private static MockHttpServletRequestBuilder update(Post post, String subject, Category category) {
+        MockHttpServletRequestBuilder request = post("/edit").param("id", post.getId().toString())
+            .param("date", post.getDate()).param("subject", subject).param("content", "Some content");
+        return category == null ? request : request.param("categoryIds", category.getId().toString());
+    }
+
+    /** Adds the form's hidden search/category inputs, the way the browser submits them. */
+    private static MockHttpServletRequestBuilder withHiddenFilter(MockHttpServletRequestBuilder request, String form) {
+        for (String name : new String[] {"search", "category"}) {
+            String value = HtmlLinks.hiddenValue(form, name);
+            if (value != null) {
+                request.param(name, value);
+            }
+        }
+        return request;
+    }
+
+    private static String cancelHref(String form) {
+        return HtmlLinks.href(form, "href=\"([^\"]*)\" class=\"text-sm font-medium text-gray-600 hover:text-gray-900\"");
+    }
+
+    private static String previewHref(String form) {
+        return HtmlLinks.href(form, "href=\"([^\"]*)\" class=\"inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2");
+    }
 
     private static void assertStaysInTheApp(String html) {
         for (String href : HtmlLinks.allHrefs(html)) {
