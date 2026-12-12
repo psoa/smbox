@@ -130,6 +130,8 @@ public class PostController {
       validate(post, result);
       if (result.hasErrors()) {
         model.addAttribute("allCategories", categoryRepository.findAll());
+        // A language switch reloads the empty form; the new-post form never carries the list filter.
+        model.addAttribute("langLinks", LanguageLinks.of("/add", ListFilter.NONE));
         return "add";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
@@ -149,6 +151,9 @@ public class PostController {
       if (result.hasErrors()) {
         model.addAttribute("allCategories", categoryRepository.findAll());
         model.addAttribute("editorMarkdown", post.getContent());
+        // A language switch reloads this post's edit form (the rejected input is lost, as the dialog says).
+        model.addAttribute("langLinks", LanguageLinks.of(
+                post.getId() != null ? "/edit/" + post.getId() : "/posts", filter));
         return "edit";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);

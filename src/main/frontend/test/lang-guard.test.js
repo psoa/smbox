@@ -30,14 +30,14 @@ const DIALOG = (id) => `
     </div>`;
 
 /** A fresh page with the switcher and the dialog; returns helpers and the navigation log. */
-function page({ lang = 'en', dirty, deleteHref = '/delete/5' } = {}) {
+function page({ lang = 'en', dirty, enHref = '/posts?lang=en', ptHref = '/posts?lang=pt', deleteHref = '/delete/5' } = {}) {
     const win = new Window({ url: 'http://127.0.0.1/add' });
     windows.push(win);
     const doc = win.document;
     doc.documentElement.setAttribute('lang', lang);
     doc.body.innerHTML = `
-        <a id="en" href="/posts?lang=en" data-lang-switch="en">EN</a>
-        <a id="pt" href="/posts?lang=pt" data-lang-switch="pt">PT</a>
+        <a id="en" href="${enHref}" data-lang-switch="en">EN</a>
+        <a id="pt" href="${ptHref}" data-lang-switch="pt">PT</a>
         <a id="delete" href="${deleteHref}" data-confirm-dialog="delete-dialog">Delete</a>
         ${DIALOG('lang-switch-dialog')}${DIALOG('delete-dialog')}`;
     if (dirty !== undefined) {
@@ -105,6 +105,26 @@ describe('lang-guard: switcher clicks', () => {
         await p.settle();
         assert.equal(p.dialog.hidden, true);
         assert.deepEqual(p.navigations, ['http://127.0.0.1/posts?lang=pt']);
+    });
+
+    // The switcher keeps the current page and the list filter (feature keep-list-filter).
+    const FILTERED_PT = '/edit/7?search=R%26D%20100%25%20%231&category=3&lang=pt';
+
+    test('Switch anyway follows a filtered href exactly', async () => {
+        const p = page({ dirty: true, ptHref: FILTERED_PT });
+        p.click('#pt');
+        assert.equal(p.dialog.hidden, false);
+        p.click(p.dialog.querySelector('.dialog-confirm'));
+        await p.settle();
+        assert.deepEqual(p.navigations, [`http://127.0.0.1${FILTERED_PT}`]);
+    });
+
+    test('a clean page follows a filtered href without the dialog', () => {
+        const p = page({ dirty: false, ptHref: FILTERED_PT });
+        const event = p.click('#pt');
+        assert.equal(event.defaultPrevented, false, 'default navigation is kept');
+        assert.equal(p.dialog.hidden, true);
+        assert.equal(p.doc.getElementById('pt').href, `http://127.0.0.1${FILTERED_PT}`);
     });
 
     test('Escape means Stay, and so does a click on the backdrop', async () => {
