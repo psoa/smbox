@@ -37,6 +37,13 @@ public class PostController {
     @Autowired
     private PostTextService postTextService;
 
+    // Runs before every handler here: the sanitised list filter that post pages carry in their links.
+    @ModelAttribute("listFilter")
+    public ListFilter listFilter(@RequestParam(required = false) String search,
+            @RequestParam(required = false) String category) {
+        return ListFilter.of(search, category);
+    }
+
     @GetMapping("/")
     public String index() {
         return "redirect:/posts";
@@ -44,17 +51,19 @@ public class PostController {
 
     @GetMapping("/posts")
     public String getAllPosts(Model model, @RequestParam(required = false) String search,
-            @RequestParam(required = false) Long category) {
+            @RequestParam(required = false) String category) {
+        // An invalid category (not a positive whole number) is ignored instead of failing with a 400.
+        Long categoryId = ListFilter.of(search, category).category();
         List<PostListItem> posts = postRepository.findAll(Sort.by("date").descending()).stream()
             .filter(post -> postTextService.matches(post, search))
-            .filter(post -> category == null ||
-                post.getCategories().stream().anyMatch(c -> c.getId().equals(category))
+            .filter(post -> categoryId == null ||
+                post.getCategories().stream().anyMatch(c -> c.getId().equals(categoryId))
             )
             .map(post -> new PostListItem(post, postTextService.preview(post)))
             .toList();
         model.addAttribute("posts", posts);
         model.addAttribute("search", search != null ? search : "");
-        model.addAttribute("selectedCategory", category);
+        model.addAttribute("selectedCategory", categoryId);
         return "list";
     }
   
