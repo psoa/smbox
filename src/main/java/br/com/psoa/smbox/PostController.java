@@ -109,9 +109,10 @@ public class PostController {
 
     @GetMapping("/delete/{id}")
     @Transactional
-    public String delete(@PathVariable("id") Long id) {
+    public String delete(@PathVariable("id") Long id, @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category) {
       postRepository.deleteById(id);
-      return "redirect:/posts";
+      return "redirect:" + ListFilter.of(search, category).listUrl();
     }
 
 

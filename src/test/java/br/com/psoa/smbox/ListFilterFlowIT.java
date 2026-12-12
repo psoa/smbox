@@ -14,6 +14,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.util.FileSystemUtils;
+import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -103,9 +104,13 @@ class ListFilterFlowIT {
     private Fixture fixture() {
         String word = "w" + UUID.randomUUID().toString().replace("-", "");
         Category category = categoryRepository.save(new Category("Cat " + word, ""));
-        Post post = new Post("2024-05-01", "Match " + word, "Some content");
+        return new Fixture(word, category, postIn(category, "Match " + word));
+    }
+
+    private Post postIn(Category category, String subject) {
+        Post post = new Post("2024-05-01", subject, "Some content");
         post.setCategories(Set.of(category));
-        return new Fixture(word, category, postRepository.save(post));
+        return postRepository.save(post);
     }
 
     // --- list page (criteria 1, 2, 18, 22, 23, 23a, 25, 26) ---
@@ -137,23 +142,38 @@ class ListFilterFlowIT {
 
     @Test
     void unknownCategoryIdTravelsAndShowsNoMatches() throws Exception {
+        Fixture f = fixture();
         String html = page("/posts?category=999999999");
 
         assertTrue(html.contains("No matches found"));
         assertTrue(html.contains(CATEGORY_LINE));
         assertTrue(html.contains("const category = 999999999;"));
+
+        String back = backHref(page("/" + f.post().getId() + "?category=999999999"));
+        assertEquals("/posts?category=999999999", back);
+        assertTrue(page(back).contains("No matches found"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"abc", "-1", "0", "1.5", "", "99999999999999999999"})
     void invalidCategoryIsIgnoredEverywhere(String raw) throws Exception {
         Fixture f = fixture();
-        String html = mockMvc.perform(get("/posts").param("category", raw)).andExpect(status().isOk())
-            .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        long id = f.post().getId();
+        String html = page(get("/posts").param("category", raw));
 
         String card = card(html, f.post());
-        assertEquals("/" + f.post().getId(), titleHref(card));
+        assertEquals("/" + id, titleHref(card));
         assertNoCategoryState(html);
+
+        String show = page(get("/" + id).param("category", raw));
+        assertEquals("/posts", backHref(show));
+        assertEquals("/edit/" + id, showEditHref(show));
+        assertEquals("/delete/" + id, HtmlLinks.deleteHref(show));
+        assertNoCategoryState(show);
+
+        mockMvc.perform(get("/delete/" + id).param("category", raw))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/posts"));
     }
 
     @Test
@@ -202,7 +222,173 @@ class ListFilterFlowIT {
         assertEquals("/posts", HtmlLinks.href(none, "href=\"([^\"]*)\" class=\"font-medium text-indigo-600 hover:text-indigo-500\""));
     }
 
+    // --- post page and Delete (criteria 3, 4, 5, 18, 19, 20, 21, 24, 28) ---
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void backToPostsReturnsToTheFilteredList(Variant variant) throws Exception {
+        Fixture f = fixture();
+        String query = variant.query(f);
+        String show = page(titleHref(card(page("/posts?" + query), f.post())));
+
+        String back = backHref(show);
+        assertEquals("/posts?" + query, back);
+        String list = page(back);
+        assertEquals(List.of("/" + f.post().getId() + "?" + query), cardTitles(list));
+        assertFilteredListState(list, variant, f, 1);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void postPageEditLinkCarriesTheFilter(Variant variant) throws Exception {
+        Fixture f = fixture();
+        String query = variant.query(f);
+
+        String show = page("/" + f.post().getId() + "?" + query);
+        assertEquals("/edit/" + f.post().getId() + "?" + query, showEditHref(show));
+    }
+
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void deleteRedirectsToTheFilteredList(Variant variant) throws Exception {
+        Fixture f = fixture();
+        Post second = postIn(f.category(), "Match also " + f.word());
+        String query = variant.query(f);
+
+        String delete = HtmlLinks.deleteHref(page("/" + f.post().getId() + "?" + query));
+        assertEquals("/delete/" + f.post().getId() + "?" + query, delete);
+        String location = follow(delete);
+        assertEquals("/posts?" + query, location);
+        assertFalse(postRepository.existsById(f.post().getId()));
+
+        String list = page(location);
+        assertEquals(List.of("/" + second.getId() + "?" + query), cardTitles(list));
+        assertFilteredListState(list, variant, f, 1);
+    }
+
+    @Test
+    void deleteOfTheLastMatchShowsNoMatches() throws Exception {
+        Fixture f = fixture();
+        String query = Variant.BOTH.query(f);
+
+        String location = follow(HtmlLinks.deleteHref(page("/" + f.post().getId() + "?" + query)));
+        assertEquals("/posts?" + query, location);
+        String list = page(location);
+        assertTrue(list.contains("No matches found"));
+        assertEquals("/posts", HtmlLinks.href(list, "href=\"([^\"]*)\" class=\"font-medium text-indigo-600 hover:text-indigo-500\""));
+        assertEquals(f.word(), HtmlLinks.searchBoxValue(list));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"R&D 100% #1", "ação + reação", "\"quoted\" it's a=b?c/d", " padded term "})
+    void specialCharactersSurviveEveryFlow(String term) throws Exception {
+        String word = "w" + UUID.randomUUID().toString().replace("-", "");
+        Category category = categoryRepository.save(new Category("Cat " + word, ""));
+        Post post = postIn(category, "a" + term + "b " + word);
+        Post doomed = postIn(category, "a" + term + "b doomed " + word);
+        String original = page(get("/posts").param("search", term));
+        List<String> results = cardTitles(original);
+        assertTrue(results.size() >= 2, results.toString());
+
+        // card -> post -> Back to posts
+        String back = backHref(page(titleHref(card(original, post))));
+        assertTrue(back.startsWith("/posts?search="), back);
+        String list = page(back);
+        assertEquals(term, HtmlLinks.searchBoxValue(list));
+        assertEquals(results, cardTitles(list));
+
+        // Delete redirect
+        String location = follow(HtmlLinks.deleteHref(page(titleHref(card(original, doomed)))));
+        assertEquals(back, location);
+        list = page(location);
+        assertEquals(term, HtmlLinks.searchBoxValue(list));
+        assertEquals(results.size() - 1, cardTitles(list).size());
+    }
+
+    @Test
+    void spacesOnlySearchTravelsAsTyped() throws Exception {
+        Fixture f = fixture();
+        String card = card(page("/posts?search=%20%20%20"), f.post());
+        assertEquals("/" + f.post().getId() + "?search=%20%20%20", titleHref(card));
+
+        String back = backHref(page(titleHref(card)));
+        assertEquals("/posts?search=%20%20%20", back);
+        assertEquals("   ", HtmlLinks.searchBoxValue(page(back)));
+    }
+
+    @Test
+    void emptySearchIsNotCarried() throws Exception {
+        Fixture f = fixture();
+        long id = f.post().getId();
+
+        String show = page("/" + id + "?search=");
+        assertEquals("/posts", backHref(show));
+        assertEquals("/edit/" + id, showEditHref(show));
+        assertEquals("/delete/" + id, HtmlLinks.deleteHref(show));
+        assertEquals("/" + id, titleHref(card(page("/posts?search="), f.post())));
+    }
+
+    @Test
+    void noFilterFlowsGoToThePlainList() throws Exception {
+        Fixture f = fixture();
+        long id = f.post().getId();
+
+        String show = page("/" + id);
+        assertEquals("/posts", backHref(show));
+        assertEquals("/edit/" + id, showEditHref(show));
+        assertEquals("/delete/" + id, HtmlLinks.deleteHref(show));
+        assertEquals("/posts", follow("/delete/" + id));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"//evil.example", "http://evil.example", "/delete/1"})
+    void generatedLinksStayInTheApp(String term) throws Exception {
+        Fixture f = fixture();
+        String query = "search=" + java.net.URLEncoder.encode(term, StandardCharsets.UTF_8)
+            + "&category=" + f.category().getId();
+
+        assertStaysInTheApp(page("/posts?" + query));
+        String show = page("/" + f.post().getId() + "?" + query);
+        assertStaysInTheApp(show);
+        String location = follow(HtmlLinks.deleteHref(show));
+        assertTrue(location.startsWith("/posts?search=") && !location.contains("//"), location);
+    }
+
     // --- helpers ---
+
+    private static void assertStaysInTheApp(String html) {
+        for (String href : HtmlLinks.allHrefs(html)) {
+            assertTrue(href.startsWith("/") && !href.startsWith("//"), href);
+        }
+    }
+
+    /** The list state for a filter that matches {@code count} posts. */
+    private static void assertFilteredListState(String list, Variant variant, Fixture f, int count) {
+        long categoryId = f.category().getId();
+        boolean search = variant != Variant.CATEGORY;
+        boolean category = variant != Variant.SEARCH;
+        assertEquals(search ? f.word() : "", HtmlLinks.searchBoxValue(list));
+        assertEquals(search, list.contains("onclick=\"clearSearch()\""), "clear (x) button");
+        assertEquals(search, list.matches("(?s).*Found\\s*</span>\\s*<strong[^>]*>" + count + "</strong>.*"),
+            "Found N result(s) line");
+        assertEquals(category, list.contains(CATEGORY_LINE));
+        assertEquals(category, list.matches("(?s).*href=\"/posts\\?category=" + categoryId + "\"[^>]*" + HIGHLIGHT + ".*"),
+            "category highlighted");
+    }
+
+    /** Follows an already-encoded link that redirects, and returns the redirect target. */
+    private String follow(String href) throws Exception {
+        return mockMvc.perform(get(URI.create(href))).andExpect(status().is3xxRedirection())
+            .andReturn().getResponse().getRedirectedUrl();
+    }
+
+    private static String backHref(String show) {
+        return HtmlLinks.href(show, "href=\"([^\"]*)\" class=\"inline-flex items-center gap-2 text-sm font-medium text-gray-600");
+    }
+
+    private static String showEditHref(String show) {
+        return HtmlLinks.href(show, "href=\"([^\"]*)\" class=\"inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2");
+    }
 
     private void assertNoCategoryState(String html) {
         assertFalse(html.contains(CATEGORY_LINE), "no 'Filtering by category' line");
@@ -223,7 +409,7 @@ class ListFilterFlowIT {
 
     // The list card (<article>) of a post.
     private static String card(String html, Post post) {
-        int at = html.indexOf(">" + post.getSubject() + "</a>");
+        int at = html.indexOf(">" + HtmlUtils.htmlEscape(post.getSubject(), "UTF-8") + "</a>");
         assertTrue(at >= 0, "no card for " + post.getSubject());
         return html.substring(html.lastIndexOf("<article", at), html.indexOf("</article>", at));
     }

@@ -24,14 +24,14 @@
         <hr class="my-6 border-gray-200">
 
         <footer class="flex items-center justify-between pt-2">
-            <a th:href="@{/posts}" class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900">
+            <a th:href="@{${listFilter.listUrl()}}" class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900">
                 <i class="fas fa-arrow-left"></i><span th:text="#{action.back.posts}">Back to posts</span>
             </a>
             <div class="flex gap-2">
-                <a th:href="@{/edit/{id}(id=${post.id})}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                <a th:href="@{${listFilter.editUrl(post.id)}}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
                 </a>
-                <a th:href="@{/delete/{id}(id=${post.id})}" data-confirm-dialog="delete-dialog"
+                <a th:href="@{${listFilter.deleteUrl(post.id)}}" data-confirm-dialog="delete-dialog"
                    class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">
                     <i class="fas fa-trash"></i><span th:text="#{action.delete}">Delete</span>
                 </a>
