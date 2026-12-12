@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Smbox pre-push hook (any tool): the full verification must pass before pushing (any branch).
+# Enable once per clone: git config core.hooksPath .githooks
+# Skip in an emergency with: git push --no-verify  (CI still runs it).
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+
+"$root/scripts/verify.sh"
