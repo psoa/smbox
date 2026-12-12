@@ -34,26 +34,29 @@ posts, with as little typing as possible to start a new one.
 - Given the user opens the new-post form, then the date field is pre-filled with today's date (computer's local time zone) and the title with "Brainstorm " followed by today's date as `dd/MM/yyyy`, in both languages.
 - Given the new-post form, then content is empty and no category is ticked.
 - Given at least one category exists, when the form is shown, then every category is listed as a checkbox. Given no categories exist, then the categories section is not shown at all.
-- Given the date, title or content is empty, when the user clicks "Publish", then the browser blocks submission (fields are marked `required`). There is no server-side validation.
+- Given the date, title or content is empty, when the user clicks "Publish", then the browser blocks submission (fields are marked `required`). The server also rejects a blank title or content (`PostController.validate`; content with no visible text counts as blank): the form is shown again with the error under the field and the typed input kept.
 - Given valid input, when the user clicks "Publish", then the post is saved with exactly the ticked categories and the user is returned to the post list (not to the new post).
 - Given the user clicks "Cancel", then nothing is saved and the post list is shown.
+- The new-post form never carries a list filter: Cancel and Publish always go to the full list, even when the form was opened from a filtered list.
 
 ### View
 
 - Given an existing post, when the user opens it (title or "Read more"), then the page shows the title, the localised long date, the category chips (if any) and the full content with line breaks and spacing preserved.
 - Given the post page, then it offers "Back to posts", "Edit" and "Delete".
+- Given the post was opened from a filtered list (search and/or category), then "Back to posts" returns to the list with that filter, and "Edit" and "Delete" keep it (see [search-and-filtering.md](search-and-filtering.md)). With no filter, "Back to posts" shows the full list.
 - Given a post id that does not exist, when its page is requested, then the request fails with a generic error page (no friendly message).
 
 ### Edit
 
 - Given an existing post, when the user opens "Edit", then the form shows its current date, title, content and has its current categories ticked.
-- Given the user changes fields and clicks "Update", then the post is updated (same post, not a copy), its categories are replaced by exactly the ticked set (unticking all removes all categories), and the user is returned to the post list.
-- Given the user clicks "Preview" on the edit form, then the saved version of the post is shown; unsaved changes in the form are discarded without warning.
-- Given the user clicks "Cancel", then nothing is saved and the post list is shown.
+- Given the user changes fields and clicks "Update", then the post is updated (same post, not a copy), its categories are replaced by exactly the ticked set (unticking all removes all categories), and the user is returned to the post list, with the filter the post was opened from (if any). If the post no longer matches that filter, it is simply not listed.
+- Given a blank title or content, when the user clicks "Update", then the form is shown again with the error, and it keeps the filter for Cancel, Preview and a later Update.
+- Given the user clicks "Preview" on the edit form, then the saved version of the post is shown (with the filter the form was opened with); unsaved changes in the form are discarded without warning.
+- Given the user clicks "Cancel", then nothing is saved and the post list is shown, with the filter the form was opened with (if any).
 
 ### Delete
 
-- Given the user is viewing a post, when they click "Delete", then a confirmation "Are you sure you want to delete this post?" (localised) is requested; if confirmed, the post and its category links are removed and the post list is shown. The categories themselves are not affected.
+- Given the user is viewing a post, when they click "Delete", then an in-page confirmation dialog (`dialog.js`, not the browser `confirm()`) asks "Are you sure you want to delete this post?" (localised); if confirmed, the post and its category links are removed and the post list is shown, with the filter the post was opened from (if any; "No matches found" when nothing is left). The categories themselves are not affected.
 - Given the user cancels the confirmation, then nothing is deleted.
 - Delete is available only from the post page, not from the list.
 - Given a delete request for a post id that does not exist, then nothing happens and the post list is shown.
@@ -68,9 +71,8 @@ posts, with as little typing as possible to start a new one.
 
 ## Known issues / gaps
 
-- **Delete may not work inside the desktop window.** The Delete link relies on the browser `confirm()` dialog. The app does not register a confirm handler on the JavaFX WebView, and JavaFX normally answers `false` when no handler is set, so clicking Delete in the desktop window may silently do nothing. Needs manual verification (see the index).
 - Deletion is a plain link (GET request), not a form POST.
-- No server-side validation: posts created through the REST API (see [rest-api.md](rest-api.md)) can have an empty or missing title, content or date, which can break the list, search and date display.
+- No server-side validation in the REST API: posts created through it (see [rest-api.md](rest-api.md)) can have an empty or missing title, content or date, which can break the list, search and date display. (The HTML forms validate a blank title or content on the server; the date is checked by the browser only.)
 - A missing post id shows a generic error page instead of a "not found" message.
 - "Preview" on the edit form shows the last saved version, not the edits in progress.
 - After saving, the user lands on the list, not on the post just written or edited.
@@ -93,5 +95,5 @@ See [rich-text-editing.md](rich-text-editing.md) for the full criteria. Summary 
 
 ## Open questions
 
-- Should Delete be fixed for the desktop window (confirm handler or an in-page confirmation)?
+- ~~Should Delete be fixed for the desktop window (confirm handler or an in-page confirmation)?~~ Answered: Delete uses an in-page confirmation dialog (`dialog.js`), which works in the desktop window.
 - Should saving return to the post rather than the list?

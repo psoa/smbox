@@ -384,3 +384,21 @@ with `ação + reação`.
 - [ ] **M9 Platforms:** M1-M8 on Linux; on Windows when available.
 
 ## Deviations
+
+Steps 1-6 were done in order, one commit each. No change to the behaviour the spec requires.
+
+- **Step 2, `HtmlLinks`:** one extra helper, `allHrefs(html)` (every `href`, unescaped), used by the
+  "stays in the app" checks (criterion 28) and to compare card lists. The listed helpers are as planned.
+- **Step 5, `LanguageLinks.of`:** a `null` filter is treated as `ListFilter.NONE`, so the advice cannot
+  throw even if called without a filter (Risks, step 5).
+- **Tests:** a few cases beyond the Proof table, same classes: `ListFilterTest.directConstructionIsNormalisedToo`
+  and `aMissingIdFallsBackToTheList`; `LanguageLinksTest.headRequestsKeepTheirPathToo` and
+  `theContextPathIsLeftToTheTemplate`. `invalidCategoryIsIgnoredEverywhere` and
+  `specialCharactersSurviveEveryFlow` grew with each step (list in 2, post page and Delete in 3, edit form
+  and Update in 4), as the order of work assigns their criteria.
+- **Step 6, `docs/requirements/README.md`** (not in "Files that change"): its Internationalization row
+  and known issue 2 still described the `smbox-locale` cookie and the restart reset, contradicting the
+  updated internationalization.md (Decision C6). Both lines were corrected. Its known issue 1 (Delete and
+  `confirm()`) was left as is, because it also covers categories.md, which this feature does not touch.
+- **AGENTS.md:** the optional "Things agents get wrong" line (C8) was not added: the process adds such
+  rules only after a mistake happens twice.

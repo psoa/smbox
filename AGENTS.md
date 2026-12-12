@@ -74,9 +74,10 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
 - **Controller**: `PostController` (package `br.com.psoa.smbox`) - handles all HTTP requests/responses
   - CRUD endpoints: `/` (redirects to `/posts`), `/posts` (list), `/add` (form), `/{id}` (show), `/edit/{id}` (edit form), `/edit` (POST update), `/delete/{id}`
   - Filtering via `?search=` (text) and `?category=` (category ID) query parameters (server-side Java Streams)
+  - `ListFilter` validates `search`/`category` (an invalid category is ignored) and builds every filtered link and redirect, so the filter travels list → post → edit → back
 - **Controller**: `CategoryController` (package `br.com.psoa.smbox`) - full CRUD for categories
   - Endpoints: `/categories` (list), `/categories/{id}` (show), `/categories/add`, `/categories/edit/{id}`, `/categories/edit` (POST), `/categories/delete/{id}`
-- **ControllerAdvice**: `GlobalModelAttributes` - injects `sidebarCategories` (all categories) into every view's model
+- **ControllerAdvice**: `GlobalModelAttributes` - injects `sidebarCategories` (all categories) and `langLinks` (`LanguageLinks`: EN/PT links for the current page with the list filter) into every view's model
 - **Model**: `Post` (package `br.com.psoa.smbox.model`) - JPA entity with `@Entity` and `@Table(name="post")`
   - Fields: `id` (Long, `post_id`), `date` (String, `post_date`, YYYY-MM-DD), `subject` (`post_subject`), `content` (TEXT, `post_content`), `contentFormat` (`ContentFormat`, nullable `post_content_format`: NULL/`PLAIN` = legacy plain text, `MARKDOWN` = rich text), `categories` (Set<Category>, many-to-many via `post_category` join table)
 - **Content** (package `br.com.psoa.smbox.content`): `MarkdownService` (commonmark-java + `HighlightExtension`, then `SafeHtmlPolicy` sanitising), `VisibleTextExtractor`/`PostTextService` (preview and search text), `PlainTextToMarkdown` (lazy conversion of legacy posts). Design: `docs/design/rich-text-editor.md`
@@ -86,7 +87,7 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
   - Fields: `id` (Long, `category_id`), `name` (`category_name`), `description` (`category_description`), `posts` (Set<Post>, mapped-by side, `@JsonIgnore`)
 - **Repository**: `PostRepository` - Spring Data JPA interface with `@RepositoryRestResource`
   - Exposes REST API at `/api/` endpoint automatically
-  - Custom methods: `findById(Long)`, `deleteById(Long)`
+  - IDs are `Long` (`JpaRepository<Post, Long>`); uses the inherited `findById`/`deleteById`
 - **Repository**: `CategoryRepository` - exposes REST API at `/categories/` endpoint
   - `@RepositoryRestResource(collectionResourceRel = "categories", path = "categories")`
 
@@ -156,7 +157,7 @@ Not required. First launch creates `${user.home}/smbox/data/smbox.db` and applie
 - Uses `postRepository.save(post)` for both INSERT and UPDATE (JPA handles UPSERT via `id`)
 - Edit POST submits to `/edit` (not `/edit/{id}`) — `id` is carried in the model attribute
 - Category assignment resolved in controller: `categoryRepository.findAllById(categoryIds)` → `post.setCategories(...)`
-- Redirects to `/posts` (or `/categories`) after successful save
+- Redirects to `/posts` (with the list filter for post Update/Delete) or `/categories` after successful save
 
 ### Search & Filtering Implementation
 - Executed server-side via Java Streams on full result set (not database query, not browser JS)
@@ -172,11 +173,6 @@ Not required. First launch creates `${user.home}/smbox/data/smbox.db` and applie
 - Uses auto-generated HAL links
 
 ## Important Implementation Notes
-
-### Type Inconsistency
-- `PostRepository` extends `JpaRepository<Post, Integer>` but methods expect `Long` IDs
-- Controller uses `Long` for path variables - this works due to Spring's type coercion
-- Fix: Update generic type to `JpaRepository<Post, Long>` for consistency
 
 ### UI Design System
 - Fixed left sidebar: `md:fixed md:w-64`, stacks above content below `md` breakpoint
