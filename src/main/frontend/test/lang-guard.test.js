@@ -30,15 +30,15 @@ const DIALOG = (id) => `
     </div>`;
 
 /** A fresh page with the switcher and the dialog; returns helpers and the navigation log. */
-function page({ lang = 'en', dirty } = {}) {
+function page({ lang = 'en', dirty, enHref = '/posts?lang=en', ptHref = '/posts?lang=pt', deleteHref = '/delete/5' } = {}) {
     const win = new Window({ url: 'http://127.0.0.1/add' });
     windows.push(win);
     const doc = win.document;
     doc.documentElement.setAttribute('lang', lang);
     doc.body.innerHTML = `
-        <a id="en" href="/posts?lang=en" data-lang-switch="en">EN</a>
-        <a id="pt" href="/posts?lang=pt" data-lang-switch="pt">PT</a>
-        <a id="delete" href="/delete/5" data-confirm-dialog="delete-dialog">Delete</a>
+        <a id="en" href="${enHref}" data-lang-switch="en">EN</a>
+        <a id="pt" href="${ptHref}" data-lang-switch="pt">PT</a>
+        <a id="delete" href="${deleteHref}" data-confirm-dialog="delete-dialog">Delete</a>
         ${DIALOG('lang-switch-dialog')}${DIALOG('delete-dialog')}`;
     if (dirty !== undefined) {
         win.smboxDirty = typeof dirty === 'function' ? dirty : () => dirty;
@@ -107,6 +107,26 @@ describe('lang-guard: switcher clicks', () => {
         assert.deepEqual(p.navigations, ['http://127.0.0.1/posts?lang=pt']);
     });
 
+    // The switcher keeps the current page and the list filter (feature keep-list-filter).
+    const FILTERED_PT = '/edit/7?search=R%26D%20100%25%20%231&category=3&lang=pt';
+
+    test('Switch anyway follows a filtered href exactly', async () => {
+        const p = page({ dirty: true, ptHref: FILTERED_PT });
+        p.click('#pt');
+        assert.equal(p.dialog.hidden, false);
+        p.click(p.dialog.querySelector('.dialog-confirm'));
+        await p.settle();
+        assert.deepEqual(p.navigations, [`http://127.0.0.1${FILTERED_PT}`]);
+    });
+
+    test('a clean page follows a filtered href without the dialog', () => {
+        const p = page({ dirty: false, ptHref: FILTERED_PT });
+        const event = p.click('#pt');
+        assert.equal(event.defaultPrevented, false, 'default navigation is kept');
+        assert.equal(p.dialog.hidden, true);
+        assert.equal(p.doc.getElementById('pt').href, `http://127.0.0.1${FILTERED_PT}`);
+    });
+
     test('Escape means Stay, and so does a click on the backdrop', async () => {
         const p = page({ dirty: true });
         p.click('#pt');
@@ -173,6 +193,28 @@ describe('delete links use the dialog', () => {
         p.click(del.querySelector('.dialog-confirm'));
         await p.settle();
         assert.deepEqual(p.navigations, ['http://127.0.0.1/delete/5']);
+    });
+
+    // A post page opened from a filtered list (feature keep-list-filter).
+    const FILTERED_DELETE = '/delete/5?search=R%26D%20100%25%20%231&category=3';
+
+    test('a filtered delete link: Delete follows the exact href', async () => {
+        const p = page({ deleteHref: FILTERED_DELETE });
+        const del = p.doc.getElementById('delete-dialog');
+        p.click('#delete');
+        p.click(del.querySelector('.dialog-confirm'));
+        await p.settle();
+        assert.deepEqual(p.navigations, [`http://127.0.0.1${FILTERED_DELETE}`]);
+    });
+
+    test('a filtered delete link: Cancel stays', async () => {
+        const p = page({ deleteHref: FILTERED_DELETE });
+        const del = p.doc.getElementById('delete-dialog');
+        assert.equal(p.click('#delete').defaultPrevented, true);
+        p.click(del.querySelector('.dialog-cancel'));
+        await p.settle();
+        assert.equal(del.hidden, true);
+        assert.deepEqual(p.navigations, []);
     });
 });
 

@@ -37,6 +37,13 @@ public class PostController {
     @Autowired
     private PostTextService postTextService;
 
+    // Runs before every handler here: the sanitised list filter that post pages carry in their links.
+    @ModelAttribute("listFilter")
+    public ListFilter listFilter(@RequestParam(required = false) String search,
+            @RequestParam(required = false) String category) {
+        return ListFilter.of(search, category);
+    }
+
     @GetMapping("/")
     public String index() {
         return "redirect:/posts";
@@ -44,17 +51,19 @@ public class PostController {
 
     @GetMapping("/posts")
     public String getAllPosts(Model model, @RequestParam(required = false) String search,
-            @RequestParam(required = false) Long category) {
+            @RequestParam(required = false) String category) {
+        // An invalid category (not a positive whole number) is ignored instead of failing with a 400.
+        Long categoryId = ListFilter.of(search, category).category();
         List<PostListItem> posts = postRepository.findAll(Sort.by("date").descending()).stream()
             .filter(post -> postTextService.matches(post, search))
-            .filter(post -> category == null ||
-                post.getCategories().stream().anyMatch(c -> c.getId().equals(category))
+            .filter(post -> categoryId == null ||
+                post.getCategories().stream().anyMatch(c -> c.getId().equals(categoryId))
             )
             .map(post -> new PostListItem(post, postTextService.preview(post)))
             .toList();
         model.addAttribute("posts", posts);
         model.addAttribute("search", search != null ? search : "");
-        model.addAttribute("selectedCategory", category);
+        model.addAttribute("selectedCategory", categoryId);
         return "list";
     }
   
@@ -100,9 +109,10 @@ public class PostController {
 
     @GetMapping("/delete/{id}")
     @Transactional
-    public String delete(@PathVariable("id") Long id) {
+    public String delete(@PathVariable("id") Long id, @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category) {
       postRepository.deleteById(id);
-      return "redirect:/posts";
+      return "redirect:" + ListFilter.of(search, category).listUrl();
     }
 
 
@@ -120,6 +130,8 @@ public class PostController {
       validate(post, result);
       if (result.hasErrors()) {
         model.addAttribute("allCategories", categoryRepository.findAll());
+        // A language switch reloads the empty form; the new-post form never carries the list filter.
+        model.addAttribute("langLinks", LanguageLinks.of("/add", ListFilter.NONE));
         return "add";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
@@ -129,18 +141,24 @@ public class PostController {
 
     @PostMapping("/edit")
     public String editPost(@ModelAttribute("post") Post post, BindingResult result,
-            @RequestParam(required = false) List<Long> categoryIds, Model model) {
+            @RequestParam(required = false) List<Long> categoryIds,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category, Model model) {
+      ListFilter filter = ListFilter.of(search, category);
       post.setCategories(new HashSet<>(categoryRepository.findAllById(
               categoryIds != null ? categoryIds : Collections.emptyList())));
       validate(post, result);
       if (result.hasErrors()) {
         model.addAttribute("allCategories", categoryRepository.findAll());
         model.addAttribute("editorMarkdown", post.getContent());
+        // A language switch reloads this post's edit form (the rejected input is lost, as the dialog says).
+        model.addAttribute("langLinks", LanguageLinks.of(
+                post.getId() != null ? "/edit/" + post.getId() : "/posts", filter));
         return "edit";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
       postRepository.save(post);
-      return "redirect:/posts";
+      return "redirect:" + filter.listUrl();
     }
 
     // Content counts as empty when it has no visible text (only formatting, an empty table

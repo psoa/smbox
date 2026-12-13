@@ -48,7 +48,6 @@ that survives upgrades, and must never be lost through development or maintenanc
 - **No in-app backup or export:** the user must copy `smbox.db` by hand while the app is closed.
 - Dates are stored as text rather than a real date type, so nothing guarantees they are valid. A bad value (possible via the REST API) breaks date display.
 - SQLite foreign keys are typically not enforced by the JDBC driver, so deleting a category used by posts can leave orphan link rows (see [categories.md](categories.md)).
-- The post repository uses `Integer` as its ID type while IDs are `Long` (see [rest-api.md](rest-api.md)).
 - All posts are loaded into memory for listing, search and filtering (see [search-and-filtering.md](search-and-filtering.md)).
 - The database location is fixed and cannot be changed by the user.
 - Content is stored as-is with no sanitising. Today this is harmless because it is always displayed as plain text, but it matters once content is rendered as rich text.

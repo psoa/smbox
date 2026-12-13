@@ -43,7 +43,6 @@ future clients on the same machine.
 
 - **Path overlap:** the category REST resource and the category HTML pages share `/categories`. The HTML controller wins for the routes it defines, so the REST API is effectively unusable for categories.
 - **Root route shadowing (unverified):** the post page route `/{id}` matches any single-segment path, including `/api` itself (and e.g. `/favicon.ico`).
-- **ID type mismatch:** the posts repository declares its ID as `Integer`, but post IDs are `Long`. The UI works because the repository declares extra `findById(Long)`/`deleteById(Long)` methods (treated as derived queries), and the REST layer relies on Hibernate converting the ID type. It should be `Long`.
 - No validation: the API accepts posts without a title, content or date, or with a badly formatted date. Such posts can break the post list, search and date display in the UI.
 - The port changes on every launch and is not shown to the user (it can be found in `~/smbox/smbox.log`), so scripting is awkward.
 - Any local process, or a web page that guesses the port, can read and modify notes.
