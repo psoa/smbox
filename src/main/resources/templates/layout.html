@@ -51,11 +51,11 @@
             <div class="border-t border-gray-100 px-4 py-3">
                 <div class="flex items-center gap-2 text-xs text-gray-500">
                     <i class="fas fa-globe"></i>
-                    <a th:href="@{/posts(lang=en)}" data-lang-switch="en"
+                    <a th:href="@{${langLinks?.en ?: '/posts?lang=en'}}" data-lang-switch="en"
                        class="rounded px-1.5 py-0.5 transition hover:text-indigo-600"
                        th:classappend="${#locale.language == 'en'} ? 'font-semibold text-indigo-600 bg-indigo-50' : ''">EN</a>
                     <span class="text-gray-300">|</span>
-                    <a th:href="@{/posts(lang=pt)}" data-lang-switch="pt"
+                    <a th:href="@{${langLinks?.pt ?: '/posts?lang=pt'}}" data-lang-switch="pt"
                        class="rounded px-1.5 py-0.5 transition hover:text-indigo-600"
                        th:classappend="${#locale.language == 'pt'} ? 'font-semibold text-indigo-600 bg-indigo-50' : ''">PT</a>
                 </div>

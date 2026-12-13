@@ -17,7 +17,7 @@ describing what the app does today.
 | Posts | [posts.md](posts.md) | Create, list, view, edit and delete notes. Today's date and a "Brainstorm dd/MM/yyyy" title are pre-filled. |
 | Categories | [categories.md](categories.md) | Category CRUD, many-to-many assignment to posts, sidebar on every page. |
 | Search and filtering | [search-and-filtering.md](search-and-filtering.md) | Case-insensitive text/date search plus a category filter, applied in memory, newest first. |
-| Internationalization | [internationalization.md](internationalization.md) | English/Portuguese (pt-BR) UI, `?lang=` switch, `smbox-locale` cookie, localised long dates. |
+| Internationalization | [internationalization.md](internationalization.md) | English/Portuguese (pt-BR) UI, `?lang=` switch kept on the current page, choice stored in `~/smbox/settings.properties`, localised long dates. |
 | Desktop shell | [desktop-shell.md](desktop-shell.md) | JavaFX window, single instance, window preferences, local-only server, data folder, installers. |
 | REST API | [rest-api.md](rest-api.md) | Automatic JSON API at `/api` and `/categories`, and the path overlap with the HTML pages. |
 | Data and persistence | [data-and-persistence.md](data-and-persistence.md) | SQLite file, automatic schema update, no migrations, backup-before-change rule. |
@@ -39,7 +39,7 @@ In-page warning before a language switch discards unsaved changes. Fully offline
 These are the most user-visible findings from the review. Details are in the linked files.
 
 1. **Delete may not work in the desktop window** ([posts.md](posts.md), [categories.md](categories.md)). Delete uses a JavaScript `confirm()`, and the JavaFX WebView has no confirm handler registered. Needs a manual check in the running app. The rich text feature avoids native JS dialogs for the same reason.
-2. **Language choice probably resets on restart** ([internationalization.md](internationalization.md)). Session cookie plus in-memory WebView cookies. **This blocks the rich text feature's rule that spell checking follows the last chosen language.**
+2. ~~**Language choice probably resets on restart**~~ Resolved: the choice is stored in `~/smbox/settings.properties` by `FileLocaleResolver` and survives restarts ([internationalization.md](internationalization.md)).
 3. **Maximised window loses its normal size** ([desktop-shell.md](desktop-shell.md)).
 4. **Deleting a category used by posts** is not handled explicitly ([categories.md](categories.md)).
 5. **REST paths collide with HTML pages** ([rest-api.md](rest-api.md)). `/categories` is shared, and `/{id}` probably shadows `/api`.

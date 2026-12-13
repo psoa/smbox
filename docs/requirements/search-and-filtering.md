@@ -34,8 +34,23 @@ category, and to combine those filters.
 - Given a category filter is active, when the user searches, then the category filter is kept and both apply (a post must match the search **and** be in the category).
 - Given both are active, when the user clicks the clear (x) button, then the search is removed and the category filter is kept.
 - Given a search is active, when the user clicks a category in the sidebar, then the search is dropped and only the category filter applies.
-- Given a category id that does not exist (e.g. edited URL), then no posts are listed and the "No matches found" state is shown.
+- Given a category id that is a positive whole number but does not exist (e.g. a category deleted meanwhile, or an edited URL), then no posts are listed and the "No matches found" state is shown.
+- Given a `category` value that is not a positive whole number (e.g. `abc`, `-1`, `0`, `1.5`, empty, or too large for a `Long`), then it is ignored: the list is filtered by the search only (if any), no category is highlighted, no "Filtering by category" line is shown, and the clear (x) button leads to `/posts`. No error page is shown. *(Before keep-list-filter this failed with an HTTP 400 error page.)*
 - The post count in the heading reflects the filtered list.
+
+### Keeping the filter (feature [keep-list-filter](../features/keep-list-filter/spec.md))
+
+"Filter" means the active search, the active category, or both.
+
+- Given a filtered list, then each card's title, "Read more" and "Edit" links carry the same filter (`search` and/or `category` in the URL). With no filter they are plain `/{id}` and `/edit/{id}`.
+- Given a post opened from a filtered list, then "Back to posts" shows the same filtered list (same term in the search box, the same "Found N result(s)" line and clear (x) button, the same category highlighted with its "Filtering by category" line). Its "Edit" and "Delete" keep the filter too.
+- Given an edit form opened with a filter (from a card or from the post page), then "Cancel", "Update" (also after a rejected Update) and "Preview" keep the filter. When the edit means the post no longer matches, the filter is kept anyway and the post is simply not listed.
+- Given Delete is confirmed on a post opened from a filtered list, then the filtered list is shown, or the "No matches found" state when nothing is left.
+- Given the user switches language (EN/PT), then the current page is shown again in the new language with the same filter (see [internationalization.md](internationalization.md)).
+- A search term travels exactly as typed, including spaces (leading, trailing or only spaces), accents and symbols such as `&`, `%`, `#`, `+`, `=`, `?`, `/` and quotes (e.g. `R&D 100% #1`, `ação + reação`), and the list shows the same results as the original search. An empty search is not carried.
+- A positive numeric category id travels even if the category does not exist (the list then shows "No matches found"). An invalid `category` value is dropped from every link and redirect.
+- Unchanged on purpose: the new-post form ("Write", "Add a new post", "Create Your First Post") does not carry the filter, so its Cancel and Publish go to the full list; the sidebar categories, the "Smbox" logo, "view all posts" and the clear (x) button change the filter as before; the filter is not restored after an app restart.
+- The filter lives only in the URL (whitelisted `search` and `category` parameters, re-validated on every request). No other parameter is copied, and no link or redirect can point outside the app.
 
 ### Implementation constraint (as built)
 
@@ -55,7 +70,7 @@ category, and to combine those filters.
 - A search of only spaces is ignored for filtering, but the page still says "Found N result(s) for "   "" and shows the clear button.
 - Date matching is case- and format-sensitive. Only the `YYYY-MM-DD` form matches, even though dates are displayed in a long localised format (e.g. "March 15, 2024").
 - There is no visible control to remove a category filter other than "view all posts" (shown only when nothing matches) or clicking the "Smbox" logo.
-- Switching language returns to the unfiltered post list (see [internationalization.md](internationalization.md)).
+- The post page and edit form do not highlight the carried category in the sidebar; only the list does.
 
 ## Planned change: searching rich text content (confirmed)
 

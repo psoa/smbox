@@ -6,6 +6,8 @@
 
     <form th:action="@{/edit}" th:object="${post}" method="post" class="space-y-6">
         <input type="hidden" th:field="*{id}" />
+        <input type="hidden" name="search" th:if="${listFilter.search != null}" th:value="${listFilter.search}">
+        <input type="hidden" name="category" th:if="${listFilter.category != null}" th:value="${listFilter.category}">
 
         <div>
             <label for="date" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.date}">Date</label>
@@ -44,11 +46,11 @@
         <hr class="border-gray-200">
 
         <div class="flex items-center justify-between pt-2">
-            <a th:href="@{/posts}" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
+            <a th:href="@{${listFilter.listUrl()}}" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
                 Cancel
             </a>
             <div class="flex gap-2">
-                <a th:href="@{/{id}(id=${post.id})}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+                <a th:href="@{${listFilter.postUrl(post.id)}}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                     <i class="fas fa-eye"></i><span th:text="#{action.preview}">Preview</span>
                 </a>
                 <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">

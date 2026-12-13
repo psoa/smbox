@@ -54,12 +54,11 @@ JavaFX is bundled as ordinary classpath jars (classifier chosen from the **build
 
 ## Web app (MVC)
 
-- `PostController`: `/` redirects to `/posts`. Also handles `/add`, `/{id}`, `/edit/{id}`, `/delete/{id}`. The edit form POSTs to `/edit` (the id travels in the model attribute). Search (`?search=`) and category filtering (`?category=`) run **in memory** with Java Streams over every post, sorted by date descending, not in SQL.
+- `PostController`: `/` redirects to `/posts`. Also handles `/add`, `/{id}`, `/edit/{id}`, `/delete/{id}`. The edit form POSTs to `/edit` (the id travels in the model attribute). Search (`?search=`) and category filtering (`?category=`) run **in memory** with Java Streams over every post, sorted by date descending, not in SQL. `ListFilter` validates `search`/`category` and builds every filtered link and redirect; `LanguageLinks` (from `GlobalModelAttributes`) builds the EN/PT links for the current page.
 - `CategoryController` follows the same pattern under `/categories/...`. Posts and categories are many-to-many through the `post_category` join table. The owning side is `Post.categories`; `Category.posts` is `mappedBy` + `@JsonIgnore`. Forms send the checked categories as `categoryIds`, and the controller resolves them with `categoryRepository.findAllById`.
-- `GlobalModelAttributes` (`@ControllerAdvice`) adds `sidebarCategories` to every model, because `layout.html` renders the sidebar on every page.
+- `GlobalModelAttributes` (`@ControllerAdvice`) adds `sidebarCategories` and `langLinks` to every model, because `layout.html` renders the sidebar and the language switcher on every page.
 - Spring Data REST: `PostRepository` is exposed at `/api`, and `CategoryRepository` at `/categories`, which is the same path as the MVC controller.
 - Save and update both call `repository.save(...)`. JPA decides between insert and update based on whether `id` is set.
-- Known wart: `PostRepository extends JpaRepository<Post, Integer>` while the IDs are `Long`. It works through overloads and coercion, but the generic should be `Long`.
 
 ### Persistence
 
