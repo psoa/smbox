@@ -369,6 +369,49 @@ class ListFilterFlowIT {
         assertEquals("/posts", follow("/delete/" + id));
     }
 
+    // Decision C3: only the list highlights the category, even while a post page or edit form carries it.
+    @ParameterizedTest
+    @EnumSource(Variant.class)
+    void postPageAndEditFormDoNotHighlightTheCarriedCategory(Variant variant) throws Exception {
+        Fixture f = fixture();
+        String query = variant.query(f);
+
+        for (String path : new String[] {"/" + f.post().getId(), "/edit/" + f.post().getId()}) {
+            String html = page(path + "?" + query);
+            assertFalse(html.contains(HIGHLIGHT), path);
+            assertFalse(html.contains(CATEGORY_LINE), path);
+        }
+    }
+
+    @Test
+    void deletingAMissingPostStillReturnsToTheFilteredList() throws Exception {
+        Fixture f = fixture();
+        long id = f.post().getId();
+        String query = Variant.BOTH.query(f);
+        assertEquals("/posts?" + query, follow("/delete/" + id + "?" + query));
+
+        // A second Delete of the same post (e.g. a stale page) does not fail and keeps the filter.
+        String location = follow("/delete/" + id + "?" + query);
+        assertEquals("/posts?" + query, location);
+        assertTrue(page(location).contains("No matches found"));
+    }
+
+    @Test
+    void anEmptySearchWithACategoryCarriesOnlyTheCategory() throws Exception {
+        Fixture f = fixture();
+        long id = f.post().getId();
+        long categoryId = f.category().getId();
+
+        String card = card(page("/posts?search=&category=" + categoryId), f.post());
+        assertEquals("/" + id + "?category=" + categoryId, titleHref(card));
+        String form = page("/edit/" + id + "?search=&category=" + categoryId);
+        assertNull(HtmlLinks.hiddenValue(form, "search"));
+        assertEquals("/posts?category=" + categoryId, cancelHref(form));
+        mockMvc.perform(update(f.post(), f.post().getSubject(), f.category()).param("search", "")
+                .param("category", Long.toString(categoryId)))
+            .andExpect(redirectedUrl("/posts?category=" + categoryId));
+    }
+
     // --- edit form, Update and Preview (criteria 7, 8, 9, 10, 11, 18, 19, 23, 24) ---
 
     @ParameterizedTest
