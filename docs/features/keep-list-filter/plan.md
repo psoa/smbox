@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md) (accepted 2026-12-12)
 - **Author:** written by Claude Code (smbox-architect) on 2026-12-12
-- **Status:** accepted (2026-12-12) <!-- draft | in review | accepted | done | superseded. Only the user sets "accepted". -->
+- **Status:** done (2026-12-12) <!-- draft | in review | accepted | done | superseded. Only the user sets "accepted". -->
 - **Branch:** feature/keep-list-filter
 
 Write the plan so that someone who has not seen the conversation could implement it from this file
@@ -364,23 +364,23 @@ and followed with `get(URI.create(href))`.
 Run `./gradlew bootRun` with a few posts in two categories, including one titled with `R&D 100% #1` and one
 with `ação + reação`.
 
-- [ ] **M1 Back:** search `R&D 100% #1` → open a post (title) → Back to posts: same term, same "Found N"
+- [x] **M1 Back:** search `R&D 100% #1` → open a post (title) → Back to posts: same term, same "Found N"
       line, clear (x) shown. Repeat with a sidebar category only, then category + search, then "Read more".
-- [ ] **M2 Card Edit → Cancel:** from a filtered list, card "Edit" → Cancel → same filtered list.
-- [ ] **M3 Update:** filtered list → post → Edit → change the title → Update → filtered list with the new
+- [x] **M2 Card Edit → Cancel:** from a filtered list, card "Edit" → Cancel → same filtered list.
+- [x] **M3 Update:** filtered list → post → Edit → change the title → Update → filtered list with the new
       title. Then untick the filtered category → Update → filtered list without that post.
-- [ ] **M4 Preview:** filtered list → Edit → Preview → Back to posts → filtered list.
-- [ ] **M5 Delete:** filtered post → Delete → Cancel in the dialog: still on the post. Delete → confirm:
+- [x] **M4 Preview:** filtered list → Edit → Preview → Back to posts → filtered list.
+- [x] **M5 Delete:** filtered post → Delete → Cancel in the dialog: still on the post. Delete → confirm:
       filtered list; deleting the last match shows "No matches found" with "view all posts".
-- [ ] **M6 Rejected Update:** on a filtered edit form set the title to spaces only → Update → error shown;
+- [x] **M6 Rejected Update:** on a filtered edit form set the title to spaces only → Update → error shown;
       then Cancel → filtered list. Again with the error shown, Preview → Back → filtered list.
-- [ ] **M7 Language:** on a filtered list click PT → same list in Portuguese; on a filtered post page and
+- [x] **M7 Language:** on a filtered list click PT → same list in Portuguese; on a filtered post page and
       edit form click EN/PT → same page, Back/Cancel still filtered; on `/add`, the category list, a category
       page and the category forms → same page. On an edit form with a changed title click the other
       language → "Switch language?" dialog: Stay keeps the text; Switch anyway reloads the same filtered
       edit form in the new language. After a rejected Update (M6) switch language → edit form of that post.
       Clicking the active language does nothing.
-- [ ] **M8 Restart:** with a filter active, close the window and start again → full, unfiltered list.
+- [x] **M8 Restart:** with a filter active, close the window and start again → full, unfiltered list.
 - [ ] **M9 Platforms:** M1-M8 on Linux; on Windows when available.
 
 ## Deviations
