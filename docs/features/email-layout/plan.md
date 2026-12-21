@@ -324,10 +324,10 @@ from the `user.home` **system property**, so the override also lets the test cop
 export T=/tmp/smbox-manual            # any empty directory outside ~/smbox
 mkdir -p "$T/smbox"
 ./gradlew bootJar
-java -Duser.home="$T" -jar build/libs/smbox-0.0.1-SNAPSHOT.jar --server.port=8099
+java -Duser.home="$T" -jar build/libs/smbox-0.1.0-SNAPSHOT.jar --server.port=8099
 ```
 
-On Windows: `java "-Duser.home=C:\temp\smbox-manual" -jar build\libs\smbox-0.0.1-SNAPSHOT.jar --server.port=8099`.
+On Windows: `java "-Duser.home=C:\temp\smbox-manual" -jar build\libs\smbox-0.1.0-SNAPSHOT.jar --server.port=8099`.
 
 **With `bootRun`** (tested), save this outside the repository as `safe-home.init.gradle`:
 

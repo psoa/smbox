@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'br.com.psoa.smbox'
-version = '0.0.1-SNAPSHOT'
+version = '0.1.0-SNAPSHOT'
 
 java {
 	toolchain {
@@ -139,6 +139,10 @@ tasks.register('buildEditorJs', com.github.gradle.node.npm.task.NpmTask) {
 	inputs.dir("${frontendDir}/src")
 	inputs.dir("${frontendDir}/scripts")
 	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
+	// Licence texts copied into THIRD-PARTY-NOTICES.txt (see scripts/asset-notices.json).
+	inputs.files('src/main/resources/static/fonts/LICENSE-inter.txt',
+		'src/main/resources/static/fonts/LICENSE-merriweather.txt',
+		'src/main/resources/static/vendor/fontawesome/LICENSE.txt')
 	outputs.file('src/main/resources/static/js/editor.bundle.js')
 	outputs.file('src/main/resources/THIRD-PARTY-NOTICES.txt')
 }
@@ -155,7 +159,8 @@ tasks.register('testEditorJs', com.github.gradle.node.npm.task.NpmTask) {
 	// Page scripts tested by the frontend tests. Listed one by one: the directory also holds
 	// buildEditorJs's output, which Gradle would flag as an undeclared dependency.
 	inputs.files('src/main/resources/static/js/dialog.js', 'src/main/resources/static/js/lang-guard.js',
-		'src/main/resources/static/js/editor-page.js', 'src/main/resources/static/js/panes.js')
+		'src/main/resources/static/js/editor-page.js', 'src/main/resources/static/js/panes.js',
+		'src/main/resources/static/js/smbox-shell.js')
 	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
 	def marker = layout.buildDirectory.file('test-results/editor-js/passed')
 	outputs.file(marker)
