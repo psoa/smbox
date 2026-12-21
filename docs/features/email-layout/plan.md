@@ -483,33 +483,55 @@ reverted from the last one backwards. Steps 1 and 2 are worth keeping in any cas
 Follow "Running the app safely", with the 600 posts plus one long post, one old plain-text post and one with a
 table. Record the results here.
 
-- [ ] **M1 Panes:** at 1200x800 and maximised, three panes fill the window. Folders, rows and post scroll
+**Results, 2026-12-21, Linux.** A throwaway program ran the real app window with a throwaway home and sent
+mouse, wheel and key events to that window only. Nobody has used the feature by hand yet. M2, M3, M5 and M6 ran
+before the last fix (scroll bars over dialogs, CSS only); the dialogs and M12 were checked again after it.
+
+- [x] **M1 Panes:** at 1200x800 and maximised, three panes fill the window. Folders, rows and post scroll
       separately, the page never does. Search box and action bar stay. Rows are cut at one title line and two
       preview lines. Everything is blue except save (green) and delete (red outline).
-- [ ] **M2 List position:** scroll down, then open a post, edit, Cancel, Update and switch language: the list
+      *Done.* 1200x800 and maximised (1920x1131). Colours checked on screenshots.
+- [x] **M2 List position:** scroll down, then open a post, edit, Cancel, Update and switch language: the list
       does not move and does not flash at the top. Change the filter and go back: it starts at the top each
       time. Publish a post dated 2024: the list scrolls to its row.
-- [ ] **M3 Flow:** Write, Publish, Edit, Update, Delete, each with and without a filter. Open `/{id}` of a post
+      *Done.* With and without a category filter, a program reading the list position on every frame saw only the
+      right one (about 600 readings).
+- [x] **M3 Flow:** Write, Publish, Edit, Update, Delete, each with and without a filter. Open `/{id}` of a post
       in the list after deleting it with `curl -X DELETE $B/api/{id}`: "Post not found", and the list works.
+      *Done.* Without a filter, and with a search plus a category.
 - [ ] **M4 Keys:** open a post and press Page Down without clicking: the post scrolls. On the start page the
       list scrolls. Click an empty part of the list on a post page: the keys scroll the list.
-- [ ] **M5 Unsaved changes:** change the title, then the content, date and categories in turn. Try every link of
+      *Partly done.* Post and start page: done. The last part cannot be done as written: a list long enough to
+      scroll has no empty part, because its rows are links that touch each other. Checked instead: after pressing the
+      mouse on a row and releasing it elsewhere, Page Down scrolls the list and not the post.
+- [x] **M5 Unsaved changes:** change the title, then the content, date and categories in turn. Try every link of
       criterion 27, the search and the language switch. In each dialog use Keep editing, **Escape**, a click
       outside and Discard. Cancel, Publish, Update and closing the window never ask. Repeat on both
       category forms.
-- [ ] **M6 Narrow:** at 1024 px of page width, 960 and 640x480: one pane under 1024, Menu opens and scrolls,
+      *Done.* Each of the four changes on the edit form with every link, the search and the language switch; the
+      new-post form with a row and the search; both category forms with every link they have.
+- [x] **M6 Narrow:** at 1024 px of page width, 960 and 640x480: one pane under 1024, Menu opens and scrolls,
       "Back to posts" returns to the same position. The whole toolbar is reachable, also with the cursor in a
       table. Nothing scrolls sideways. Widen the window with a post open: the list appears in place.
-- [ ] **M7 Tab order:** the first Tab shows "Skip to content", and Enter moves to the main pane. Rows, folders
+      *Done.* At 1024, 1023, 960 and 640x480, on nine pages each.
+- [x] **M7 Tab order:** the first Tab shows "Skip to content", and Enter moves to the main pane. Rows, folders
       and buttons show the focus. Tab stays inside an open dialog.
-- [ ] **M8 Categories:** list, page, new, edit and delete.
-- [ ] **M9 Portuguese:** repeat M1 and one dialog in PT, and check the search and clear tooltips.
-- [ ] **M10 Links:** a web link in a post opens in the system browser, and also with a dirty form in the
+      *Done.*
+- [x] **M8 Categories:** list, page, new, edit and delete.
+      *Done.*
+- [x] **M9 Portuguese:** repeat M1 and one dialog in PT, and check the search and clear tooltips.
+      *Done.*
+- [x] **M10 Links:** a web link in a post opens in the system browser, and also with a dirty form in the
       editor (Ctrl+click), without a question.
-- [ ] **M11 Bad post:** with the `"soon"` post, the list, a search, that post and its edit form open.
-- [ ] **M12 Speed:** 600 posts, `Time.java`, median at most 500 ms. After step 8 (2026-12-21, Linux, 603
+      *Done.* The post link opened in the real browser. Ctrl+click was checked with a recording program set as
+      the default browser. Seen on the way: a **plain** click on a link in the editor opens it too, against
+      `rich-text-editing.md`. The code involved is the same on `develop`, so it is not part of this feature.
+- [x] **M11 Bad post:** with the `"soon"` post, the list, a search, that post and its edit form open.
+      *Done.*
+- [x] **M12 Speed:** 600 posts, `Time.java`, median at most 500 ms. After step 8 (2026-12-21, Linux, 603
       posts, before `panes.js`): **408, 403 and 412 ms** in three runs. The server's share is about 24 ms
-      (`curl`, median). To repeat in step 12, when `panes.js` is there. Final result: ____ ms.
+      (`curl`, median). Final code, 604 posts: **445, 444 and 441 ms**, server
+      share 26 ms.
 
 **On Windows, still to do when available:** all of the above, with most attention to M2 and M6 (other fonts
 and window borders), M4 and M7 (keys), and M10 (system browser). M12 is for the development machine only.
