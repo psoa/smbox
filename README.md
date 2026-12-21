@@ -1,5 +1,7 @@
 # Smbox
 
+**English** | [Português (Brasil)](README.pt-BR.md)
+
 Smbox is a small, simple desktop app for writing down thoughts that are not meant to be made public.
 Think of free-writing brainstorms, like the ones sometimes suggested during therapy or other
 treatment: it works more like a personal diary than a notes or publishing tool. There is no sharing,
