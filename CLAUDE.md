@@ -88,4 +88,5 @@ Add a line here when the same mistake happens twice (keep `AGENTS.md` in sync).
 - Adding a message key to one properties file only. Both, same commit, real pt-BR text.
 - Hand-editing `app.css`, `editor.bundle.js` or `THIRD-PARTY-NOTICES.txt` instead of rebuilding them.
 - Tests that start Spring without `@TempDir` for `user.home`: they would touch the real `~/smbox`.
+- Checking only `event.key` in page JS: it is always empty in the JavaFX WebView. Check `event.keyCode` too, and test with an empty `key`.
 - Trusting `AGENTS.md`/docs over the code when they disagree: check the code, then fix the doc.

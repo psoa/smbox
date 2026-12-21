@@ -561,4 +561,4 @@ that differ slightly:
 - **Step 11:** `rest-api.md` also had two "unverified" notes that turned out wrong (`GET` and `POST /api` do reach
   the REST API), so they were corrected. Two known issues were added to the baseline: fonts and icons
   that may not load in the WebView (cause not proven), and the undefined order of category chips.
-  The `event.key` line was **not** added to "Things agents get wrong": the user has not answered.
+  The `event.key` line was added to "Things agents get wrong" afterwards, once the user agreed.

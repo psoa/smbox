@@ -66,6 +66,8 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
 - Adding a message key to only one properties file. Add it to both in the same commit, with real pt-BR text.
 - Hand-editing `app.css`, `editor.bundle.js` or `THIRD-PARTY-NOTICES.txt`. Rebuild them instead.
 - Starting Spring in a test without `@TempDir` for `user.home`, which touches the real `~/smbox`.
+- Checking only `event.key` in page JS. It is always empty in the JavaFX WebView. Check `event.keyCode` too,
+  and test with an empty `key`: the frontend tests do not catch it otherwise.
 - Trusting this file over the code when they disagree. Check the code, then fix the doc.
 
 ## Architecture & Key Components
