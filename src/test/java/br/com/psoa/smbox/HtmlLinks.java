@@ -49,6 +49,11 @@ final class HtmlLinks {
         return matcher.find() ? HtmlUtils.htmlUnescape(matcher.group(1)) : null;
     }
 
+    /** The value of a hidden input of the post form. The list's search form has a category too. */
+    static String formValue(String html, String name) {
+        return hiddenValue(pane(html, "reading"), name);
+    }
+
     static boolean hasHref(String html, String url) {
         return allHrefs(html).contains(url);
     }

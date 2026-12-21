@@ -2,9 +2,11 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{post.list.page.title})}">
 <body>
 <div th:fragment="content" class="contents">
-    <div data-pane="main" class="flex min-w-0 flex-1 flex-col">
-        <section th:replace="~{fragments/post-list :: posts(${true})}"></section>
-    </div>
+    <section th:replace="~{fragments/post-list :: posts(${true})}"></section>
+    <section data-pane="reading" aria-labelledby="select-message" class="hidden min-w-0 flex-1 flex-col items-center justify-center p-6 lg:flex">
+        <i class="far fa-file mb-4 text-4xl text-gray-300"></i>
+        <p id="select-message" data-empty="select" class="text-center text-sm text-gray-500" th:text="#{post.select.message}">Select a post to read it here.</p>
+    </section>
 </div>
 </body>
 </html>

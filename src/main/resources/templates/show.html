@@ -2,9 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{post.show.page.title})}">
 <body>
 <div th:fragment="content" class="contents">
-    <section data-pane="main" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
+    <section th:replace="~{fragments/post-list :: posts(${false})}"></section>
+    <section data-pane="reading" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
         <div class="flex flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-6 py-2.5">
-            <a th:href="@{${listFilter.listUrl()}}" data-action="back" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+            <a th:href="@{${listFilter.listUrl()}}" data-action="back" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden">
                 <i class="fas fa-arrow-left"></i><span th:text="#{action.back.posts}">Back to posts</span>
             </a>
             <a th:href="@{${listFilter.editUrl(post.id)}}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
@@ -16,6 +17,10 @@
             </a>
         </div>
         <div id="main-pane" data-main-pane="true" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-none">
+            <p data-notice="hidden-by-filter" th:if="${openPostId != null and !openPostListed}" class="mb-6 max-w-4xl rounded-md border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-gray-700">
+                <span th:text="#{post.hidden.by.filter}">This post is not in the list because it does not match the current filter.</span>
+                <a th:href="@{/{id}(id=${post.id})}" data-action="show-all" class="font-medium text-blue-700 underline hover:text-blue-800" th:text="#{post.hidden.show.all}">Show in all posts</a>
+            </p>
             <article class="max-w-4xl">
                 <header class="mb-6">
                     <h1 id="page-heading" class="break-words font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="${post.subject}">Post Subject</h1>

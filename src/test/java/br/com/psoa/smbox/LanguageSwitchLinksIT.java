@@ -162,9 +162,9 @@ class LanguageSwitchLinksIT {
         String form = page(ptEdit);
         assertTrue(form.contains("<html lang=\"pt\""));
         assertEquals("/" + id + "?" + query, HtmlLinks.action(form, "cancel"));
-        assertEquals(variant != Variant.CATEGORY ? f.word() : null, HtmlLinks.hiddenValue(form, "search"));
+        assertEquals(variant != Variant.CATEGORY ? f.word() : null, HtmlLinks.formValue(form, "search"));
         assertEquals(variant != Variant.SEARCH ? f.category().getId().toString() : null,
-            HtmlLinks.hiddenValue(form, "category"));
+            HtmlLinks.formValue(form, "category"));
     }
 
     // --- criterion 14 ---
@@ -192,7 +192,7 @@ class LanguageSwitchLinksIT {
         assertEquals("/add?search=x&category=3&lang=pt", pt);
         String form = page(pt);
         assertTrue(form.contains("<html lang=\"pt\""));
-        assertEquals("x", HtmlLinks.hiddenValue(form, "search"));
+        assertEquals("x", HtmlLinks.formValue(form, "search"));
     }
 
     // --- criterion 15 ---
@@ -212,8 +212,8 @@ class LanguageSwitchLinksIT {
         String form = page(pt);
         assertTrue(form.contains("<html lang=\"pt\""));
         assertTrue(form.contains("value=\"" + f.post().getSubject() + "\""), "the saved title, not the rejected one");
-        assertEquals(f.word(), HtmlLinks.hiddenValue(form, "search"));
-        assertEquals(f.category().getId().toString(), HtmlLinks.hiddenValue(form, "category"));
+        assertEquals(f.word(), HtmlLinks.formValue(form, "search"));
+        assertEquals(f.category().getId().toString(), HtmlLinks.formValue(form, "category"));
     }
 
     // --- criteria 17, 19, 28 ---

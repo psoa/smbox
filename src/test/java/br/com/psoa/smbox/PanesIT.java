@@ -36,8 +36,10 @@ import br.com.psoa.smbox.model.Post;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -177,6 +179,190 @@ class PanesIT {
         }
     }
 
+    // --- list and reading panes (criteria 1, 6, 12, 13, 14, 16, 17, 19, 20, 21, 26, 34, 35) ---
+
+    @Test
+    void postPagesHaveFoldersListAndReadingPanes() throws Exception {
+        seed();
+        for (String url : postPages()) {
+            String html = page(url);
+            assertEquals(List.of("topbar", "folders", "list", "reading"), panes(html), url);
+            assertEquals(List.of("/" + first.getId()), HtmlLinks.rows(HtmlLinks.pane(html, "list")), url);
+        }
+    }
+
+    @Test
+    void theListPageAsksToSelectAPost() throws Exception {
+        seed();
+        String reading = HtmlLinks.pane(page("/posts"), "reading");
+        assertTrue(reading.contains("data-empty=\"select\""));
+        assertTrue(reading.contains(">Select a post to read it here.<"));
+        for (String url : List.of("/" + first.getId(), "/edit/" + first.getId(), "/add")) {
+            assertFalse(page(url).contains("data-empty=\"select\""), url);
+        }
+    }
+
+    @Test
+    void rowsShowTitleDatePreviewAndCategories() throws Exception {
+        seed();
+        Post newer = postIn(null, "2024-06-01", "Newer <post>");
+        for (String url : postPages()) {
+            String list = HtmlLinks.pane(page(url), "list");
+            assertEquals(List.of("/" + newer.getId(), "/" + first.getId()), HtmlLinks.rows(list), "newest first");
+            assertEquals("Newer <post>", HtmlLinks.rowTitle(list, newer.getId()));
+            assertInOrder(list.substring(list.indexOf("data-post-row=\"" + first.getId() + "\"")),
+                ">First post<", ">May 1, 2024<", ">Some content of First post<", ">Work<", "</a></li>");
+            assertFalse(HtmlLinks.hasAction(list, "edit"), "rows have no Edit");
+        }
+    }
+
+    @Test
+    void onlyTheOpenRowIsCurrent() throws Exception {
+        seed();
+        Post second = postIn(work, "2024-06-01", "Second post");
+        String id = first.getId().toString();
+        assertEquals(id, HtmlLinks.currentRow(page("/" + id)));
+        assertEquals(id, HtmlLinks.currentRow(page("/edit/" + id + "?category=" + work.getId())));
+        assertEquals(second.getId().toString(), HtmlLinks.currentRow(page("/" + second.getId())));
+        assertEquals(id, HtmlLinks.currentRow(page(post("/edit").param("id", id).param("date", "2024-05-01")
+            .param("subject", " ").param("content", "text"))), "rejected Update");
+        assertNull(HtmlLinks.currentRow(page("/posts")));
+        assertNull(HtmlLinks.currentRow(page("/add")));
+    }
+
+    @Test
+    void theListHeadingNamesTheCategory() throws Exception {
+        seed();
+        postIn(home, "2024-06-01", "At home");
+        for (String url : postPages()) {
+            assertListHeading("All Posts", 2, "posts", page(url));
+            assertListHeading("Work", 1, "post", page(url + "?category=" + work.getId()));
+            assertListHeading("Unknown category", 0, "posts", page(url + "?category=999999999"));
+            assertListHeading("Work", 0, "posts", page(url + "?search=nothing&category=" + work.getId()));
+        }
+    }
+
+    @Test
+    void emptyStatesAreInTheListPane() throws Exception {
+        String none = HtmlLinks.pane(page("/posts"), "list");
+        assertTrue(none.contains("data-empty=\"none\"") && none.contains(">No posts yet<"));
+
+        seed();
+        for (String url : postPages()) {
+            String list = HtmlLinks.pane(page(url + "?search=nothing"), "list");
+            assertTrue(list.contains("data-empty=\"no-matches\"") && list.contains(">No matches found<"), url);
+            assertTrue(list.contains("No results found for"), url);
+            assertEquals("/posts", HtmlLinks.action(list, "view-all"), url);
+            assertFalse(HtmlLinks.pane(page(url), "list").contains("data-empty="), url);
+        }
+    }
+
+    @Test
+    void theActionBarHasEditAndDelete() throws Exception {
+        seed();
+        String query = "?search=First&category=" + work.getId();
+        String reading = HtmlLinks.pane(page("/" + first.getId() + query), "reading");
+        assertEquals("/edit/" + first.getId() + query, HtmlLinks.action(reading, "edit"));
+        assertEquals("/delete/" + first.getId() + query, HtmlLinks.deleteHref(reading));
+        assertInOrder(reading, "data-action=\"edit\"", "data-action=\"delete\"", "id=\"main-pane\"", ">First post</h1>",
+            ">May 1, 2024<", ">Work<", "Some content of First post");
+    }
+
+    @Test
+    void aMissingPostIsA404WithAllPanes() throws Exception {
+        seed();
+        String query = "?search=First&category=" + work.getId();
+        for (String url : List.of("/999999999", "/edit/999999999")) {
+            String html = mockMvc.perform(get(URI.create(url + query))).andExpect(status().isNotFound()).andReturn()
+                .getResponse().getContentAsString(StandardCharsets.UTF_8);
+            assertEquals(List.of("topbar", "folders", "list", "reading"), panes(html), url);
+            String reading = HtmlLinks.pane(html, "reading");
+            assertTrue(reading.contains("data-empty=\"missing\"") && reading.contains(">Post not found</h1>"), url);
+            assertEquals("/posts" + query, HtmlLinks.action(reading, "back"), url);
+            assertEquals(List.of("/" + first.getId() + query), HtmlLinks.rows(html), url);
+            assertNull(HtmlLinks.currentRow(html), url);
+            assertEquals(1, count(html, "<h1[ >]"), url);
+            assertEquals(1, count(html, "id=\"main-pane\""), url);
+
+            String portuguese = HtmlUtils.htmlUnescape(mockMvc.perform(get(url + "?lang=pt"))
+                .andExpect(status().isNotFound()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+            assertTrue(portuguese.contains(">Post não encontrado</h1>") && !portuguese.contains("??"), url);
+            backToEnglish();
+        }
+    }
+
+    @Test
+    void aPostOutsideTheFilterShowsTheNotice() throws Exception {
+        seed();
+        String id = first.getId().toString();
+        for (String query : List.of("?category=" + home.getId(), "?search=nothing", "?category=999999999")) {
+            String html = page("/" + id + query);
+            String reading = HtmlLinks.pane(html, "reading");
+            assertInOrder(reading, "data-notice=\"hidden-by-filter\"", ">First post</h1>");
+            assertTrue(reading.contains(">This post is not in the list because it does not match the current filter.<"));
+            assertEquals("/" + id, HtmlLinks.action(reading, "show-all"), query);
+            assertNull(HtmlLinks.currentRow(html), query);
+        }
+        String portuguese = HtmlUtils.htmlUnescape(page("/" + id + "?search=nothing&lang=pt"));
+        assertTrue(portuguese.contains(">Este post não está na lista porque não corresponde ao filtro atual.<"));
+        assertTrue(portuguese.contains(">Mostrar em todos os posts<"));
+    }
+
+    @Test
+    void aListedPostHasNoNotice() throws Exception {
+        seed();
+        for (String query : List.of("", "?search=First", "?category=" + work.getId())) {
+            assertFalse(page("/" + first.getId() + query).contains("data-notice"), query);
+        }
+    }
+
+    @Test
+    void formsOpenBesideTheFilteredList() throws Exception {
+        seed();
+        postIn(home, "2024-06-01", "At home");
+        String query = "?category=" + work.getId();
+        for (String url : List.of("/add", "/edit/" + first.getId())) {
+            String html = page(url + query);
+            assertEquals(List.of("/" + first.getId() + query), HtmlLinks.rows(HtmlLinks.pane(html, "list")), url);
+            assertInOrder(HtmlLinks.pane(html, "reading"), "data-guard-form", "data-action=\"submit\"",
+                "data-action=\"cancel\"", "id=\"main-pane\"", "id=\"subject\"");
+        }
+    }
+
+    @Test
+    void theNewPostFormTicksNoCategory() throws Exception {
+        seed();
+        String html = page("/add?category=" + work.getId());
+        assertEquals(2, count(html, "name=\"categoryIds\""));
+        assertFalse(html.contains("checked=\"checked\""));
+    }
+
+    @Test
+    void theNarrowWindowShowsTheMainPane() throws Exception {
+        seed();
+        for (String url : postPages()) {
+            String html = page(url);
+            boolean listIsMain = url.equals("/posts");
+            assertEquals(!listIsMain, isWideOnly(html, "list"), url);
+            assertEquals(listIsMain, isWideOnly(html, "reading"), url);
+            assertTrue(isWideOnly(html, "folders"), url);
+            assertTrue(HtmlLinks.pane(html, listIsMain ? "list" : "reading").contains("id=\"main-pane\""), url);
+        }
+        for (String url : allPages()) {
+            String topbar = HtmlLinks.pane(page(url), "topbar");
+            assertTrue(openingTag(topbar).contains("lg:hidden"), url);
+            assertInOrder(topbar, ">Smbox<", ">Write<", "<details", ">Menu<", ">All posts<");
+        }
+    }
+
+    @Test
+    void backToPostsIsForNarrowWindowsOnly() throws Exception {
+        seed();
+        String html = page("/" + first.getId() + "?search=First");
+        assertEquals("/posts?search=First", HtmlLinks.action(html, "back"));
+        assertTrue(html.matches("(?s).*<a [^>]*data-action=\"back\"[^>]*lg:hidden.*"));
+    }
+
     // --- category pages (criteria 32, 38) ---
 
     @Test
@@ -281,6 +467,22 @@ class PanesIT {
             panes.add(matcher.group(1));
         }
         return panes;
+    }
+
+    private static String openingTag(String pane) {
+        return pane.substring(0, pane.indexOf('>') + 1);
+    }
+
+    /** True when the pane is hidden under 1024 px. */
+    private static boolean isWideOnly(String html, String pane) {
+        List<String> classes = List.of(HtmlLinks.href(openingTag(HtmlLinks.pane(html, pane)), "class=\"([^\"]*)\"").split("\\s+"));
+        return classes.contains("hidden") && classes.contains("lg:flex");
+    }
+
+    private static void assertListHeading(String heading, int count, String noun, String html) {
+        String list = HtmlLinks.pane(html, "list");
+        assertEquals(heading, HtmlLinks.listHeading(list));
+        assertTrue(list.matches("(?s).*data-list-count.*?<span>" + count + "</span>\\s*<span>" + noun + "</span>.*"), heading);
     }
 
     private static int count(String html, String regex) {

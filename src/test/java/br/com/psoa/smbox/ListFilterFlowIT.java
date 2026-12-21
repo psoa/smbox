@@ -167,7 +167,7 @@ class ListFilterFlowIT {
         assertNoCategoryState(show);
 
         String form = page(get("/edit/" + id).param("category", raw));
-        assertNull(HtmlLinks.hiddenValue(form, "category"));
+        assertNull(HtmlLinks.formValue(form, "category"));
         assertEquals("/" + id, HtmlLinks.action(form, "cancel"));
         mockMvc.perform(update(f.post(), f.post().getSubject(), f.category()).param("category", raw))
             .andExpect(status().is3xxRedirection())
@@ -205,9 +205,9 @@ class ListFilterFlowIT {
             assertEquals("/add?" + query, HtmlLinks.action(html, "write"), path);
         }
         String form = page("/add?" + query);
-        assertEquals(variant != Variant.CATEGORY ? f.word() : null, HtmlLinks.hiddenValue(form, "search"));
+        assertEquals(variant != Variant.CATEGORY ? f.word() : null, HtmlLinks.formValue(form, "search"));
         assertEquals(variant != Variant.SEARCH ? f.category().getId().toString() : null,
-            HtmlLinks.hiddenValue(form, "category"));
+            HtmlLinks.formValue(form, "category"));
         assertEquals("/add", HtmlLinks.action(page("/posts"), "write"));
     }
 
@@ -254,8 +254,8 @@ class ListFilterFlowIT {
 
         String rejected = page(withHiddenFilter(publish(" ", f.category()), page("/add?" + query)));
         assertTrue(rejected.contains("data-field-error"), "validation error shown");
-        assertEquals(f.word(), HtmlLinks.hiddenValue(rejected, "search"));
-        assertEquals(f.category().getId().toString(), HtmlLinks.hiddenValue(rejected, "category"));
+        assertEquals(f.word(), HtmlLinks.formValue(rejected, "search"));
+        assertEquals(f.category().getId().toString(), HtmlLinks.formValue(rejected, "category"));
         assertEquals("/posts?" + query, HtmlLinks.action(rejected, "cancel"));
 
         String subject = "Second try " + f.word();
@@ -321,6 +321,7 @@ class ListFilterFlowIT {
 
         String list = page(location);
         assertEquals(List.of("/" + second.getId() + "?" + query), HtmlLinks.rows(list));
+        assertTrue(list.contains("data-empty=\"select\""), "nothing is open");
         assertFilteredListState(list, variant, f, 1);
     }
 
@@ -357,9 +358,9 @@ class ListFilterFlowIT {
 
         // row -> post -> Edit -> Update
         String form = page(editHref(original, post));
-        assertEquals(term, HtmlLinks.hiddenValue(form, "search"));
+        assertEquals(term, HtmlLinks.formValue(form, "search"));
         String updated = mockMvc.perform(update(post, post.getSubject(), category)
-                .param("search", HtmlLinks.hiddenValue(form, "search")))
+                .param("search", HtmlLinks.formValue(form, "search")))
             .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
         assertTrue(updated.startsWith("/" + post.getId() + "?search="), updated);
         assertEquals(back, HtmlLinks.action(page(updated), "back"));
@@ -410,8 +411,8 @@ class ListFilterFlowIT {
 
         String form = page("/edit/" + id);
         assertEquals("/" + id, HtmlLinks.action(form, "cancel"));
-        assertNull(HtmlLinks.hiddenValue(form, "search"));
-        assertNull(HtmlLinks.hiddenValue(form, "category"));
+        assertNull(HtmlLinks.formValue(form, "search"));
+        assertNull(HtmlLinks.formValue(form, "category"));
         mockMvc.perform(update(f.post(), f.post().getSubject(), f.category()))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/" + id));
@@ -455,7 +456,7 @@ class ListFilterFlowIT {
         assertEquals("/" + id + "?category=" + categoryId,
             HtmlLinks.rowHref(page("/posts?search=&category=" + categoryId), id));
         String form = page("/edit/" + id + "?search=&category=" + categoryId);
-        assertNull(HtmlLinks.hiddenValue(form, "search"));
+        assertNull(HtmlLinks.formValue(form, "search"));
         assertEquals("/" + id + "?category=" + categoryId, HtmlLinks.action(form, "cancel"));
         mockMvc.perform(update(f.post(), f.post().getSubject(), f.category()).param("search", "")
                 .param("category", Long.toString(categoryId)))
@@ -496,13 +497,16 @@ class ListFilterFlowIT {
 
     @Test
     void updateKeepsTheFilterWhenThePostNoLongerMatches() throws Exception {
-        // category unticked
+        // category unticked: the post opens with a notice, and is not in the list
         Fixture f = fixture();
         String form = page("/edit/" + f.post().getId() + "?category=" + f.category().getId());
         String location = mockMvc.perform(withHiddenFilter(update(f.post(), f.post().getSubject(), null), form))
             .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
         assertEquals("/" + f.post().getId() + "?category=" + f.category().getId(), location);
-        String list = page(HtmlLinks.action(page(location), "back"));
+        String show = page(location);
+        assertTrue(show.contains("data-notice=\"hidden-by-filter\""));
+        assertNull(HtmlLinks.currentRow(show));
+        String list = page(HtmlLinks.action(show, "back"));
         assertEquals(List.of(), HtmlLinks.rows(list));
         assertTrue(list.contains("No matches found"));
 
@@ -527,8 +531,8 @@ class ListFilterFlowIT {
 
         String rejected = page(withHiddenFilter(update(f.post(), " ", f.category()), form));
         assertTrue(rejected.contains("data-field-error"), "validation error shown");
-        assertEquals(f.word(), HtmlLinks.hiddenValue(rejected, "search"));
-        assertEquals(f.category().getId().toString(), HtmlLinks.hiddenValue(rejected, "category"));
+        assertEquals(f.word(), HtmlLinks.formValue(rejected, "search"));
+        assertEquals(f.category().getId().toString(), HtmlLinks.formValue(rejected, "category"));
         assertEquals("/" + id + "?" + query, HtmlLinks.action(rejected, "cancel"));
 
         mockMvc.perform(withHiddenFilter(update(f.post(), f.post().getSubject(), f.category()), rejected))
@@ -586,7 +590,7 @@ class ListFilterFlowIT {
     /** Adds the form's hidden search/category inputs, the way the browser submits them. */
     private static MockHttpServletRequestBuilder withHiddenFilter(MockHttpServletRequestBuilder request, String form) {
         for (String name : new String[] {"search", "category"}) {
-            String value = HtmlLinks.hiddenValue(form, name);
+            String value = HtmlLinks.formValue(form, name);
             if (value != null) {
                 request.param(name, value);
             }

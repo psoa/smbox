@@ -114,13 +114,13 @@ class ListFilterOverHttpIT {
 
         // row -> post -> Edit -> Update (the form body is sent the way a browser sends it)
         String form = page(HtmlLinks.action(page(HtmlLinks.rowHref(original, post.getId())), "edit"));
-        assertEquals(term, HtmlLinks.hiddenValue(form, "search"));
+        assertEquals(term, HtmlLinks.formValue(form, "search"));
         HttpResponse<String> updated = send(HttpRequest.newBuilder(uri("/edit"))
             .header("Content-Type", "application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString(formBody(
                 "id", post.getId().toString(), "date", post.getDate(), "subject", post.getSubject(),
                 "content", "Some content", "categoryIds", category.getId().toString(),
-                "search", HtmlLinks.hiddenValue(form, "search"), "category", HtmlLinks.hiddenValue(form, "category"))))
+                "search", HtmlLinks.formValue(form, "search"), "category", HtmlLinks.formValue(form, "category"))))
             .build());
         assertEquals(302, updated.statusCode());
         String shown = location(updated);

@@ -87,6 +87,10 @@ class IncompletePostsIT {
         page("/posts?search=x");
         page("/" + id);
         page("/edit/" + id);
+        // The list is beside every post page, with a row for the incomplete post.
+        for (String url : new String[] {"/posts", "/" + id, "/edit/" + id, "/add"}) {
+            assertTrue(HtmlLinks.rows(page(url)).contains("/" + id), url);
+        }
     }
 
     @Test
@@ -94,6 +98,7 @@ class IncompletePostsIT {
         create("{\"date\":\"soon\",\"subject\":\"bad date\",\"content\":\"text\"}");
 
         assertTrue(page("/posts").contains(">soon<"));
+        assertTrue(page("/add").contains(">soon<"));
     }
 
     /** Creates a post through the REST API and returns its id. */

@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.text.SimpleDateFormat;
 
+import jakarta.servlet.http.HttpServletResponse;
+
 import br.com.psoa.smbox.content.PostTextService;
 import br.com.psoa.smbox.model.ContentFormat;
 import br.com.psoa.smbox.model.Post;
@@ -78,14 +80,25 @@ public class PostController {
     }
 
     @GetMapping("/{id:\\d+}")
-    public String showPost(@PathVariable("id") Long id, Model model) {
-        Post post = postRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid post ID: " + id));
+    public String showPost(@PathVariable("id") Long id, Model model, HttpServletResponse response) {
+        Post post = postRepository.findById(id).orElse(null);
+        if (post == null) {
+            return notFound(model, response);
+        }
         model.addAttribute("post", post);
         if (post.isMarkdown()) {
             model.addAttribute("renderedHtml", postTextService.renderedHtml(post));
         }
+        fillList(model, id);
         return "show";
+    }
+
+    // A stale row or link: a page with the list, not the error page, which has no links and would leave
+    // the user stuck in a window without a back button. sendError would show that error page.
+    private String notFound(Model model, HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+        fillList(model, null);
+        return "not-found";
     }
 
     @GetMapping("/add")
@@ -103,17 +116,21 @@ public class PostController {
 
         model.addAttribute("post", post);
         model.addAttribute("allCategories", categoryRepository.findAll());
+        fillList(model, null);
         return "add";
     }
 
     @GetMapping("/edit/{id}")
-    public String showEditForm(@PathVariable("id") Long id, Model model) {
-      Post post = postRepository.findById(id)
-              .orElseThrow(() -> new IllegalArgumentException("Invalid post ID: " + id));
+    public String showEditForm(@PathVariable("id") Long id, Model model, HttpServletResponse response) {
+      Post post = postRepository.findById(id).orElse(null);
+      if (post == null) {
+        return notFound(model, response);
+      }
       model.addAttribute("post", post);
       model.addAttribute("allCategories", categoryRepository.findAll());
       // A legacy post is converted for the form only; it stays PLAIN until saved.
       model.addAttribute("editorMarkdown", postTextService.editorMarkdown(post));
+      fillList(model, id);
       return "edit";
     }
 
@@ -145,6 +162,7 @@ public class PostController {
         model.addAttribute("allCategories", categoryRepository.findAll());
         // A language switch reloads the empty form (the rejected input is lost, as the dialog says).
         model.addAttribute("langLinks", LanguageLinks.of("/add", filter));
+        fillList(model, null);
         return "add";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
@@ -167,6 +185,7 @@ public class PostController {
         // A language switch reloads this post's edit form (the rejected input is lost, as the dialog says).
         model.addAttribute("langLinks", LanguageLinks.of(
                 post.getId() != null ? "/edit/" + post.getId() : "/posts", filter));
+        fillList(model, post.getId());
         return "edit";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);

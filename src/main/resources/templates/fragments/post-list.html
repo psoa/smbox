@@ -3,10 +3,12 @@
 <body>
 <!--
     The post list: heading, count, search box and one compact row per post. PostController.fillList
-    puts everything it reads in the model. `main` is true on /posts, where the list is the main pane.
+    puts everything it reads in the model. `main` is true on /posts, where the list is the main pane:
+    the one shown in a narrow window.
     The loop variable is `row`, because `post` is the open post.
 -->
-<section th:fragment="posts(main)" aria-labelledby="post-list-heading" class="flex min-h-0 flex-1 flex-col">
+<section th:fragment="posts(main)" data-pane="list" aria-labelledby="post-list-heading"
+         class="w-full flex-none flex-col border-gray-200 lg:w-80 lg:border-r xl:w-96" th:classappend="${main} ? 'flex' : 'hidden lg:flex'">
     <div class="flex-none border-b border-gray-200 px-4 py-3">
         <div class="mb-3 flex items-baseline justify-between gap-3">
             <h1 th:if="${main}" id="post-list-heading" data-list-heading class="min-w-0 truncate font-serif text-xl font-bold text-gray-900"
@@ -74,13 +76,13 @@
         <ul th:if="${!#lists.isEmpty(posts)}">
             <li th:each="row : ${posts}"><a th:href="@{${listFilter.postUrl(row.id)}}"
                 th:attr="data-post-row=${row.id},aria-current=${row.id == openPostId} ? 'true' : null"
-                class="block min-h-[4.5rem] border-b border-l-4 border-b-gray-200 px-4 py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
+                class="block min-h-[4.5rem] border-b border-l-4 border-b-gray-200 py-2.5 pl-4 pr-6 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
                 th:classappend="${row.id == openPostId} ? 'border-l-blue-600 bg-blue-50' : 'border-l-transparent hover:bg-gray-50'">
                 <span data-row-title class="block truncate text-sm font-bold text-gray-900" th:text="${row.subject}">Post Title</span>
                 <span class="block text-xs text-gray-600" th:text="${@localizedDateFormatter.formatIsoDate(row.date, #locale)}">Date</span>
                 <span data-row-preview th:if="${!#strings.isEmpty(row.preview)}" class="mt-1 line-clamp-2 break-words text-sm text-gray-600" th:text="${row.preview}"></span>
                 <span th:if="${!#sets.isEmpty(row.categories)}" class="mt-1.5 flex flex-wrap gap-1">
-                    <span class="max-w-full truncate rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${row.categories}" th:text="${category.name}">Category</span>
+                    <span class="max-w-full truncate rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${row.categories}" th:text="${category.name}">Category</span>
                 </span>
             </a></li>
         </ul>

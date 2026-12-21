@@ -507,10 +507,23 @@ table. Record the results here.
 - [ ] **M10 Links:** a web link in a post opens in the system browser, and also with a dirty form in the
       editor (Ctrl+click), without a question.
 - [ ] **M11 Bad post:** with the `"soon"` post, the list, a search, that post and its edit form open.
-- [ ] **M12 Speed:** 600 posts, `Time.java`, median at most 500 ms. Result: ____ ms.
+- [ ] **M12 Speed:** 600 posts, `Time.java`, median at most 500 ms. After step 8 (2026-12-21, Linux, 603
+      posts, before `panes.js`): **408, 403 and 412 ms** in three runs. The server's share is about 24 ms
+      (`curl`, median). To repeat in step 12, when `panes.js` is there. Final result: ____ ms.
 
 **On Windows, still to do when available:** all of the above, with most attention to M2 and M6 (other fonts
 and window borders), M4 and M7 (keys), and M10 (system browser). M12 is for the development machine only.
 
 ## Deviations
 Filled in during implementation: what changed from the accepted plan and why.
+
+**Steps 1-8:** the order of work and the acceptance criteria did not change. Details the plan left open or
+that differ slightly:
+
+- **Step 1:** `LocalizedDateFormatterTest` did not exist, so it is a new class.
+- **Step 3:** `HtmlLinks` also got `hasAction`, `rowHref`, `rowTitle`, `listHeading`, `folderHref` and
+  `formValue` (some of them in later steps), which the tests need.
+- **Step 8, criterion 20:** the "not in the list" line is on the post page only. The edit form of such a post
+  opens as usual, with no highlighted row and no line.
+- **Step 8:** list rows have more padding on the right (`pr-6`). The WebView draws its scroll bar over the content
+  without taking its width into account, so text ran under it.
