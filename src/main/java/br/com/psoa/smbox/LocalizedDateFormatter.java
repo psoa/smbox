@@ -2,6 +2,7 @@ package br.com.psoa.smbox;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.format.FormatStyle;
 import java.util.Locale;
 
@@ -16,7 +17,13 @@ public class LocalizedDateFormatter {
         }
 
         Locale effectiveLocale = locale != null ? locale : Locale.ENGLISH;
-        LocalDate parsedDate = LocalDate.parse(isoDate);
+        LocalDate parsedDate;
+        try {
+            parsedDate = LocalDate.parse(isoDate);
+        } catch (DateTimeParseException e) {
+            // A post created through /api may hold any text; show it rather than fail the page.
+            return isoDate;
+        }
         return parsedDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(effectiveLocale));
     }
 }

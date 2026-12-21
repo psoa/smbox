@@ -121,15 +121,17 @@ public class PostTextService {
         if (search == null || search.trim().isEmpty()) {
             return true;
         }
+        // Posts created through /api may lack any of these fields.
+        String subject = post.getSubject() == null ? "" : post.getSubject();
+        String date = post.getDate() == null ? "" : post.getDate();
         if (!post.isMarkdown()) {
-            // Unchanged from PostController.
-            return post.getSubject().toLowerCase().contains(search.toLowerCase())
-                || post.getContent().toLowerCase().contains(search.toLowerCase())
-                || post.getDate().contains(search);
+            return subject.toLowerCase().contains(search.toLowerCase())
+                || visibleText(post).toLowerCase().contains(search.toLowerCase())
+                || date.contains(search);
         }
         String needle = Normalizer.normalize(search, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
-        return post.getSubject().toLowerCase(Locale.ROOT).contains(needle)
+        return subject.toLowerCase(Locale.ROOT).contains(needle)
             || visibleText(post).toLowerCase(Locale.ROOT).contains(needle)
-            || post.getDate().contains(search);
+            || date.contains(search);
     }
 }
