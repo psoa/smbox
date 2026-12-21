@@ -6,6 +6,9 @@
         <h1 class="mb-6 font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="#{post.add.heading}">Write a New Post</h1>
 
         <form th:action="@{/add}" th:object="${post}" method="post" data-guard-form class="space-y-6">
+            <input type="hidden" name="search" th:if="${listFilter.search != null}" th:value="${listFilter.search}">
+            <input type="hidden" name="category" th:if="${listFilter.category != null}" th:value="${listFilter.category}">
+
             <div>
                 <label for="date" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.date}">Date</label>
                 <input type="date" id="date" th:field="*{date}" required
@@ -43,7 +46,7 @@
             <hr class="border-gray-200">
 
             <div class="flex items-center justify-between pt-2">
-                <a th:href="@{/posts}" data-action="cancel" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
+                <a th:href="@{${listFilter.listUrl()}}" data-action="cancel" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
                     Cancel
                 </a>
                 <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">

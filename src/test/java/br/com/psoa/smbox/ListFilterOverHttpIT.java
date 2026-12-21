@@ -123,7 +123,9 @@ class ListFilterOverHttpIT {
                 "search", HtmlLinks.hiddenValue(form, "search"), "category", HtmlLinks.hiddenValue(form, "category"))))
             .build());
         assertEquals(302, updated.statusCode());
-        list = page(location(updated));
+        String shown = location(updated);
+        assertTrue(shown.startsWith("/" + post.getId() + "?search="), shown);
+        list = page(HtmlLinks.action(page(shown), "back"));
         assertEquals(term, HtmlLinks.searchBoxValue(list));
         assertEquals(results, HtmlLinks.rows(list));
 
@@ -173,7 +175,7 @@ class ListFilterOverHttpIT {
         String location = response.headers().firstValue("Location").orElseThrow();
         String origin = "http://127.0.0.1:" + port;
         String path = location.startsWith(origin) ? location.substring(origin.length()) : location;
-        assertTrue(path.startsWith("/posts?search=") && !path.startsWith("//"), location);
+        assertTrue(path.matches("/(posts|\\d+)\\?search=.*"), location);
         return path;
     }
 

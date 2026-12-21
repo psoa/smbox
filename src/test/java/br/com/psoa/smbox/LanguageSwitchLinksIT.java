@@ -161,7 +161,7 @@ class LanguageSwitchLinksIT {
         assertEquals("/edit/" + id + "?" + query + "&lang=pt", ptEdit);
         String form = page(ptEdit);
         assertTrue(form.contains("<html lang=\"pt\""));
-        assertEquals("/posts?" + query, HtmlLinks.action(form, "cancel"));
+        assertEquals("/" + id + "?" + query, HtmlLinks.action(form, "cancel"));
         assertEquals(variant != Variant.CATEGORY ? f.word() : null, HtmlLinks.hiddenValue(form, "search"));
         assertEquals(variant != Variant.SEARCH ? f.category().getId().toString() : null,
             HtmlLinks.hiddenValue(form, "category"));
@@ -189,8 +189,10 @@ class LanguageSwitchLinksIT {
         assertTrue(rejected.contains("data-field-error"));
 
         String pt = HtmlLinks.langHref(rejected, "pt");
-        assertEquals("/add?lang=pt", pt);
-        assertTrue(page(pt).contains("<html lang=\"pt\""));
+        assertEquals("/add?search=x&category=3&lang=pt", pt);
+        String form = page(pt);
+        assertTrue(form.contains("<html lang=\"pt\""));
+        assertEquals("x", HtmlLinks.hiddenValue(form, "search"));
     }
 
     // --- criterion 15 ---

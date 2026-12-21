@@ -124,19 +124,22 @@ public class PostController {
 
     @PostMapping("/add")
     public String addPost(@ModelAttribute("post") Post post, BindingResult result,
-            @RequestParam(required = false) List<Long> categoryIds, Model model) {
+            @RequestParam(required = false) List<Long> categoryIds,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String category, Model model) {
+      ListFilter filter = ListFilter.of(search, category);
       post.setCategories(new HashSet<>(categoryRepository.findAllById(
               categoryIds != null ? categoryIds : Collections.emptyList())));
       validate(post, result);
       if (result.hasErrors()) {
         model.addAttribute("allCategories", categoryRepository.findAll());
-        // A language switch reloads the empty form; the new-post form never carries the list filter.
-        model.addAttribute("langLinks", LanguageLinks.of("/add", ListFilter.NONE));
+        // A language switch reloads the empty form (the rejected input is lost, as the dialog says).
+        model.addAttribute("langLinks", LanguageLinks.of("/add", filter));
         return "add";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
-      postRepository.save(post);
-      return "redirect:/posts";
+      Post saved = postRepository.save(post);
+      return "redirect:" + filter.postUrl(saved.getId());
     }
 
     @PostMapping("/edit")
@@ -157,8 +160,8 @@ public class PostController {
         return "edit";
       }
       post.setContentFormat(ContentFormat.MARKDOWN);
-      postRepository.save(post);
-      return "redirect:" + filter.listUrl();
+      Post saved = postRepository.save(post);
+      return "redirect:" + filter.postUrl(saved.getId());
     }
 
     // Content counts as empty when it has no visible text (only formatting, an empty table

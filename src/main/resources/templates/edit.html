@@ -46,17 +46,12 @@
         <hr class="border-gray-200">
 
         <div class="flex items-center justify-between pt-2">
-            <a th:href="@{${listFilter.listUrl()}}" data-action="cancel" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
+            <a th:href="@{${listFilter.postUrl(post.id)}}" data-action="cancel" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
                 Cancel
             </a>
-            <div class="flex gap-2">
-                <a th:href="@{${listFilter.postUrl(post.id)}}" data-action="preview" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
-                    <i class="fas fa-eye"></i><span th:text="#{action.preview}">Preview</span>
-                </a>
-                <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
-                    <i class="fas fa-check"></i><span th:text="#{action.update}">Update</span>
-                </button>
-            </div>
+            <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
+                <i class="fas fa-check"></i><span th:text="#{action.update}">Update</span>
+            </button>
         </div>
     </form>
     <th:block th:replace="~{fragments/editor :: scripts}"></th:block>

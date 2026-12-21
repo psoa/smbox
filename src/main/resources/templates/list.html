@@ -11,7 +11,7 @@
                 <span th:if="${#lists.size(posts) != 1}" th:text="#{post.count.plural}">posts</span>
             </p>
         </div>
-        <a th:href="@{/add}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
+        <a th:href="@{${listFilter.addUrl()}}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
             <i class="fas fa-plus"></i><span th:text="#{post.write}">Write</span>
         </a>
     </div>
@@ -28,11 +28,12 @@
                 th:value="${search}"
                 autocomplete="off"
                 class="block w-full rounded-md border border-gray-300 py-2.5 pl-10 pr-24 text-sm placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-            <button type="button" onclick="clearSearch()" data-action="clear-search" title="Clear search" th:if="${search != null && search != ''}"
+            <a th:href="@{${listFilter.clearSearchUrl()}}" data-action="clear-search" th:if="${search != null && search != ''}"
+                    th:title="#{post.search.clear}" th:attr="aria-label=#{post.search.clear}"
                     class="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                 <i class="fas fa-times"></i>
-            </button>
-            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700" title="Search">
+            </a>
+            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700" th:title="#{post.search.submit}" th:attr="aria-label=#{post.search.submit}">
                 <i class="fas fa-search"></i>
             </button>
         </div>
@@ -63,7 +64,7 @@
         <i class="fas fa-feather-alt mb-4 text-5xl text-gray-300"></i>
         <h3 class="mb-2 font-serif text-lg font-semibold text-gray-500" th:text="#{post.empty.title}">No posts yet</h3>
         <p class="mb-6 text-gray-500" th:text="#{post.empty.message}">Start writing your first post to begin your journey.</p>
-        <a th:href="@{/add}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700">
+        <a th:href="@{${listFilter.addUrl()}}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700">
             <i class="fas fa-plus"></i><span th:text="#{post.empty.cta}">Create Your First Post</span>
         </a>
     </div>
@@ -102,13 +103,6 @@
             </div>
         </article>
     </div>
-
-    <script th:inline="javascript">
-        function clearSearch() {
-            const category = /*[[${selectedCategory}]]*/ null;
-            window.location.href = category ? '/posts?category=' + category : '/posts';
-        }
-    </script>
 </div>
 </body>
 </html>
