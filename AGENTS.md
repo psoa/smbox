@@ -66,6 +66,8 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
 - Adding a message key to only one properties file. Add it to both in the same commit, with real pt-BR text.
 - Hand-editing `app.css`, `editor.bundle.js` or `THIRD-PARTY-NOTICES.txt`. Rebuild them instead.
 - Starting Spring in a test without `@TempDir` for `user.home`, which touches the real `~/smbox`.
+- Checking only `event.key` in page JS. It is always empty in the JavaFX WebView. Check `event.keyCode` too,
+  and test with an empty `key`: the frontend tests do not catch it otherwise.
 - Trusting this file over the code when they disagree. Check the code, then fix the doc.
 
 ## Architecture & Key Components
@@ -74,7 +76,8 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
 - **Controller**: `PostController` (package `br.com.psoa.smbox`) - handles all HTTP requests/responses
   - CRUD endpoints: `/` (redirects to `/posts`), `/posts` (list), `/add` (form), `/{id}` (show), `/edit/{id}` (edit form), `/edit` (POST update), `/delete/{id}`
   - Filtering via `?search=` (text) and `?category=` (category ID) query parameters (server-side Java Streams)
-  - `ListFilter` validates `search`/`category` (an invalid category is ignored) and builds every filtered link and redirect, so the filter travels list → post → edit → back
+  - `fillList` fills the list model for every handler that renders a page, because the list is shown beside every post page; a missing post renders `not-found.html` with status 404
+  - `ListFilter` validates `search`/`category` (an invalid category is ignored) and builds every filtered link and redirect, so the filter travels list → post → edit → post
 - **Controller**: `CategoryController` (package `br.com.psoa.smbox`) - full CRUD for categories
   - Endpoints: `/categories` (list), `/categories/{id}` (show), `/categories/add`, `/categories/edit/{id}`, `/categories/edit` (POST), `/categories/delete/{id}`
 - **ControllerAdvice**: `GlobalModelAttributes` - injects `sidebarCategories` (all categories) and `langLinks` (`LanguageLinks`: EN/PT links for the current page with the list filter) into every view's model
@@ -99,14 +102,16 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
 
 ### UI & Templates
 - **Template Engine**: Thymeleaf with layout fragment pattern (`th:fragment="layout (content, pageTitle)"`)
-- **Base Layout**: `layout.html` - fixed left sidebar (`md:w-64`) listing categories and "Add New" links, plus main content area with `md:pl-64` offset and a bottom footer
+- **Base Layout**: `layout.html` - full-height panes: folder pane (`fragments/folders.html`), post list (`fragments/post-list.html`, on post pages only) and reading pane. Below `lg` (1024 px) one pane, with a top bar and a "Menu" that repeats the folders (so no `id` in `folders.html`)
+- **Page scripts**: `panes.js` (list position, scroll keys), `lang-guard.js` (asks before unsaved changes are lost), `dialog.js` (in-page dialogs)
+- **Hooks**: tests and scripts find elements by `data-*` attributes (`data-pane`, `data-action`, `data-post-row`, `data-folder`, `data-guard-form`), never by style classes
 - **CSS System**: Local Tailwind CLI build (`static/css/app.css`) + self-hosted FontAwesome 6.0.0 and Inter/Merriweather
   - `tailwind.config.js` maps `font-sans` → Inter, `font-serif` → Merriweather
-  - Accent color: `indigo-600`; success actions: `emerald-600`; destructive: `red-600` outline
+  - Accent color: `blue-600` (hover `blue-700`, focus `blue-500`, selection `blue-50`/`blue-100`); success actions: `emerald-600`; destructive: `red-600` outline
 - **Key Templates**:
-  - `list.html` - displays posts with search bar and category filter; client-side no-JS filtering is absent — all filtering is Java Streams in controller
-  - `show.html` - single post view with edit/delete links
-  - `add.html` / `edit.html` - form views with category checkbox list (`allCategories` model attribute, `categoryIds` request param)
+  - `list.html` - the list and an empty reading pane; search box and rows are in `fragments/post-list.html`; client-side no-JS filtering is absent — all filtering is Java Streams in controller
+  - `show.html` - the list and a single post with edit/delete links
+  - `add.html` / `edit.html` - the list and a form with category checkbox list (`allCategories` model attribute, `categoryIds` request param)
   - `categories/` directory mirrors the same pattern for Category CRUD
 
 ## Critical Development Workflows
@@ -157,7 +162,7 @@ Not required. First launch creates `${user.home}/smbox/data/smbox.db` and applie
 - Uses `postRepository.save(post)` for both INSERT and UPDATE (JPA handles UPSERT via `id`)
 - Edit POST submits to `/edit` (not `/edit/{id}`) — `id` is carried in the model attribute
 - Category assignment resolved in controller: `categoryRepository.findAllById(categoryIds)` → `post.setCategories(...)`
-- Redirects to `/posts` (with the list filter for post Update/Delete) or `/categories` after successful save
+- After a successful save, redirects to the post (`/{id}` with the list filter) or to `/categories`; Delete redirects to `/posts` with the filter
 
 ### Search & Filtering Implementation
 - Executed server-side via Java Streams on full result set (not database query, not browser JS)
@@ -175,8 +180,8 @@ Not required. First launch creates `${user.home}/smbox/data/smbox.db` and applie
 ## Important Implementation Notes
 
 ### UI Design System
-- Fixed left sidebar: `md:fixed md:w-64`, stacks above content below `md` breakpoint
-- Main content: `md:pl-64` offset, `max-w-3xl` max-width, reading-focused
+- Three panes that scroll on their own; the page never scrolls. One pane below the `lg` breakpoint
+- Folder pane `w-56`/`xl:w-64`, list pane 320 px (384 px from `xl`), reading pane the rest, with text up to 896 px wide
 - Serif font (`Merriweather`) for titles/content, sans-serif (`Inter`) for UI elements
 - Tailwind utility classes, plus a few custom classes in `src/main/tailwind/input.css`: `.prose-content` (legacy plain text, `white-space: pre-wrap`) and `.md-content` (rendered Markdown)
 
@@ -186,10 +191,10 @@ Not required. First launch creates `${user.home}/smbox/data/smbox.db` and applie
 
 ## When Modifying This Codebase
 
-1. **Add new Post fields**: Update `Post.java` model (add column mapping), all post templates (`add.html`, `edit.html`, `show.html`, `list.html`), and stream filter in `PostController.getAllPosts()`
+1. **Add new Post fields**: Update `Post.java` model (add column mapping), the post templates (`add.html`, `edit.html`, `show.html`, `fragments/post-list.html`), and `PostTextService.matches` if it should be searchable
 2. **Add new endpoints**: Follow `@GetMapping`/`@PostMapping` pattern in the relevant controller, create corresponding Thymeleaf template under `src/main/resources/templates/`
-3. **Modify search**: Edit stream filter in `PostController.getAllPosts()` — consider database query optimization for large datasets
-4. **Change styling**: Use Tailwind utility classes directly in templates; adjust sidebar or layout in `layout.html`
+3. **Modify search**: Edit the stream filter in `PostController.fillList` or `PostTextService.matches` — consider database query optimization for large datasets
+4. **Change styling**: Use Tailwind utility classes directly in templates; adjust panes in `layout.html` and `fragments/`
 5. **Add validation**: Implement in `BindingResult` check or use `@Valid` + annotations on model (`Post.java` / `Category.java`)
 6. **Database migrations**: new columns/tables are applied via `spring.jpa.hibernate.ddl-auto=update`; destructive changes still need manual SQL against `${user.home}/smbox/data/smbox.db`
 7. **Add categories to a new entity**: Follow the `Post`↔`Category` many-to-many pattern — owning side on `Post`, `@JsonIgnore` on the inverse side

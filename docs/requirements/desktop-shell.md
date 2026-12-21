@@ -27,6 +27,14 @@ data. It should remember where the user left the window.
 - The window appears only once the internal server is ready. There is no splash screen. If the server is not ready within 60 seconds, startup fails.
 - Given the user closes the window, then the window state is saved, the internal server shuts down and the process exits.
 
+### Panes (feature [email-layout](../features/email-layout/spec.md))
+
+- Given a page at least 1024 px wide, then a post page shows three panes side by side that fill the window: folders, post list, and the reading pane (post or form). Category pages show the folder pane and one wide pane.
+- Given a narrower page, then exactly one pane is shown: the list on `/posts`, and the reading pane on post pages and forms. A top bar holds the Smbox name, "Write" and a "Menu" that opens the folder pane's content, and a post has "Back to posts".
+- The folders, the list rows and the reading pane scroll on their own. The page itself never scrolls, and the search box and action bar stay visible.
+- Given a page has just loaded, when the user presses a scroll key without clicking first, then the main pane scrolls (the list on `/posts`, otherwise the reading pane).
+- The first Tab stop is "Skip to content", which moves to the main pane.
+
 ### Single instance
 
 - Given Smbox is already running for this user, when the user starts it again, then an information dialog "Smbox is already running." is shown and the second copy exits after it is dismissed. The running copy is not brought to the front.
@@ -84,15 +92,16 @@ All app files live under `~/smbox/`:
 - The first build downloads the Tailwind CLI from GitHub, so it needs network access. This is a build-time exception to "no network".
 - Startup failures (e.g. database errors) leave no on-screen message, only the log.
 - The internal server has no authentication. Any local process (or a web page that guesses the port) can call it, including the REST API and the GET-based delete links.
-- No JavaScript dialog handlers (`confirm`/`alert`/`prompt`) are registered on the WebView, so pages that rely on them probably don't work (see the Delete issue in [posts.md](posts.md)).
-- Clicking an external link today would navigate the app window itself away from Smbox, with no back button.
+- No JavaScript dialog handlers (`confirm`/`alert`/`prompt`) are registered on the WebView, so pages must not use them. Confirmations, including Delete, use the in-page dialog (`dialog.js`).
+- ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the JavaFX 25 WebView rejects WOFF2 fonts and draws every weight of a variable font as regular. Font Awesome now also ships as TTF, and Inter and Merriweather as one static WOFF per weight (checked on Linux; Windows not checked). See rule 10 in [desktop-webview.md](../policies/desktop-webview.md).
+- **A plain click on a link in the editor also sends one request from the app itself.** The navigation guard cancels the load and opens the system browser, but the WebView has usually asked the site by then, so the site is asked twice. The page is never shown in Smbox. Links in the post view, Ctrl+click and "open" are not affected.
 - The WebView keeps cookies in memory only, so the language choice probably resets on restart (see [internationalization.md](internationalization.md)).
 
 ## Planned changes from rich text editing (confirmed)
 
 See [rich-text-editing.md](rich-text-editing.md). Desktop-level requirements it adds:
 
-- **External links open in the system's default browser** (or mail program for `mailto:`) on Linux and Windows, from the post view and from the editor (Ctrl+click or the link's "open" action). The Smbox window never navigates to an external page. Only http(s) and mailto links are allowed.
+- **External links open in the system's default browser** (or mail program for `mailto:`) on Linux and Windows, from the post view and from the editor (click, Ctrl+click or the link's "open" action). The Smbox window never navigates to an external page. Only http(s) and mailto links are allowed.
 - **No native JS dialogs.** New warnings (e.g. switching language with unsaved changes) are in-page dialogs, because the WebView's `confirm()`/`alert()`/`prompt()` are not wired up.
 - **New data files:** personal spell-check word lists, one per language (English and pt-BR), stored under `~/smbox/` through the single source of file locations. They survive restarts and upgrades and are never deleted by the app. They are added to the data locations table once their names are decided.
 - **Language persistence:** the chosen language must survive restarts, because spell checking depends on it.

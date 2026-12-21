@@ -21,7 +21,7 @@ future clients on the same machine.
 - Post JSON contains `date`, `subject` and `content`. Categories are represented as links, not embedded.
 - Given `GET /api/{id}` for an existing post, then that post is returned as JSON.
 - Given `PUT`, `PATCH` or `DELETE` on `/api/{id}`, then the standard Spring Data REST create/update/delete behaviour applies.
-- **(unverified)** Given `GET /api` or `POST /api` (exactly one path segment), then the request is likely caught first by the post page route `/{id}` and fails (400 for GET because "api" is not a number, 405 for POST) instead of reaching the REST collection.
+- Given `GET /api` or `POST /api`, then the request reaches the REST collection: the post page route only matches numbers (`/{id:\d+}`). *(Checked in December 2026: GET returns 200 with JSON, POST creates a post.)*
 
 ### Categories (`/categories`)
 
@@ -42,8 +42,7 @@ future clients on the same machine.
 ## Known issues / gaps
 
 - **Path overlap:** the category REST resource and the category HTML pages share `/categories`. The HTML controller wins for the routes it defines, so the REST API is effectively unusable for categories.
-- **Root route shadowing (unverified):** the post page route `/{id}` matches any single-segment path, including `/api` itself (and e.g. `/favicon.ico`).
-- No validation: the API accepts posts without a title, content or date, or with a badly formatted date. Such posts can break the post list, search and date display in the UI.
+- No validation: the API accepts posts without a title, content or date, or with a badly formatted date. The post list, search, post page and edit form still open with such posts, and an invalid date is shown as stored.
 - The port changes on every launch and is not shown to the user (it can be found in `~/smbox/smbox.log`), so scripting is awkward.
 - Any local process, or a web page that guesses the port, can read and modify notes.
 

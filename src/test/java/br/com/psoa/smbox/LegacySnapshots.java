@@ -35,15 +35,14 @@ final class LegacySnapshots {
         return withIdPlaceholder(html.substring(start, end), id);
     }
 
-    /** The list page's {@code <article>} for the post with this subject. */
-    static String listItem(String html, String subject, Long id) {
-        int at = html.indexOf(">" + subject + "<");
-        if (at < 0) {
-            throw new IllegalStateException("No list item for " + subject + " in:\n" + html);
+    /** The inner HTML of the preview in the list row of this post. */
+    static String preview(String html, Long id) {
+        int row = html.indexOf("data-post-row=\"" + id + "\"");
+        if (row < 0) {
+            throw new IllegalStateException("No row for post " + id + " in:\n" + html);
         }
-        int start = html.lastIndexOf("<article", at);
-        int end = html.indexOf("</article>", at) + "</article>".length();
-        return withIdPlaceholder(html.substring(start, end), id);
+        int start = html.indexOf('>', html.indexOf("data-row-preview", row)) + 1;
+        return html.substring(start, html.indexOf("</", start));
     }
 
     private static String withIdPlaceholder(String block, Long id) {

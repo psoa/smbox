@@ -11,7 +11,7 @@ import * as SmboxEditor from '../src/editor/index.js';
 const require = createRequire(import.meta.url);
 const STATIC = '../../resources/static/js/';
 const { createDialog, attachConfirmLinks, registry } = require(`${STATIC}dialog.js`);
-const { attachLangGuard } = require(`${STATIC}lang-guard.js`);
+const { attachLangGuard, attachLeaveGuard, createFieldTracker } = require(`${STATIC}lang-guard.js`);
 
 const windows = [];
 after(async () => {
@@ -166,6 +166,28 @@ describe('dialog: focus', () => {
         p.key('Escape');
         await p.settle();
         assert.equal(p.doc.activeElement, trigger);
+    });
+
+    // The JavaFX WebView leaves event.key and event.code empty; only keyCode is set.
+    test('Escape closes the dialog when only keyCode is set', async () => {
+        const p = page({ dirty: true });
+        p.click('#pt');
+        assert.equal(p.key('', { keyCode: 27 }).defaultPrevented, true);
+        await p.settle();
+        assert.equal(p.dialog.hidden, true);
+        assert.deepEqual(p.navigations, []);
+    });
+
+    test('Tab stays inside when only keyCode is set', () => {
+        const p = page({ dirty: true });
+        p.click('#pt');
+        const stay = p.dialog.querySelector('.dialog-cancel');
+        const anyway = p.dialog.querySelector('.dialog-confirm');
+        anyway.focus();
+        assert.equal(p.key('', { keyCode: 9 }).defaultPrevented, true);
+        assert.equal(p.doc.activeElement, stay, 'Tab from the last button wraps to the first');
+        assert.equal(p.key('', { keyCode: 9, shiftKey: true }).defaultPrevented, true);
+        assert.equal(p.doc.activeElement, anyway, 'Shift+Tab from the first wraps to the last');
     });
 
     test('opening twice returns the same pending answer', async () => {
@@ -330,5 +352,225 @@ describe('editor-page: smboxDirty', () => {
     test('a page re-rendered after a validation error starts dirty', () => {
         editPage({ content: 'typed but not saved', fieldError: true });
         assert.equal(window.smboxDirty(), true);
+    });
+});
+
+// A form page beside the folders, the list and the search box (feature email-layout).
+describe('leave guard', () => {
+    const ORIGIN = 'http://127.0.0.1';
+    const LINKS = {
+        'a row': ['row', '/7?search=a%26b&category=3'],
+        'a folder': ['folder', '/posts?category=3'],
+        'All posts': ['all', '/posts'],
+        'the Smbox name': ['home', '/posts?x=1'],
+        'Write': ['write', '/add?category=3'],
+        'Add a new category': ['new-category', '/categories/add'],
+        'clear (x)': ['clear-search', '/posts?category=4'],
+        'view all posts': ['view-all', '/posts?x=2'],
+    };
+
+    const POST_FORM = `
+        <form id="form" action="/edit" method="post" data-guard-form>
+            <input type="hidden" name="id" value="5">
+            <input type="date" name="date" id="date" value="2026-11-26">
+            <input type="text" name="subject" id="subject" value="Title">
+            <textarea name="content" id="content">text</textarea>
+            <input type="checkbox" name="categoryIds" id="c1" value="1" checked>
+            <input type="checkbox" name="categoryIds" id="c2" value="2">
+            <button type="submit" id="submit">Update</button>
+            <a id="cancel" href="/5" data-action="cancel">Cancel</a>
+        </form>`;
+    const CATEGORY_FORM = `
+        <form id="form" action="/categories/add" method="post" data-guard-form>
+            <input type="text" name="name" id="name" value="">
+            <textarea name="description" id="description"></textarea>
+            <button type="submit" id="submit">Save</button>
+            <a id="cancel" href="/categories" data-action="cancel">Cancel</a>
+        </form>`;
+
+    function formPage({ form = POST_FORM, dirty, url = '/edit/5' } = {}) {
+        const win = new Window({ url: ORIGIN + url });
+        windows.push(win);
+        const doc = win.document;
+        doc.documentElement.setAttribute('lang', 'en');
+        doc.body.innerHTML = `
+            <a id="skip" href="#main-pane">Skip</a>
+            ${Object.values(LINKS).map(([id, href]) => `<a id="${id}" href="${href}"><span>x</span></a>`).join('')}
+            <a id="pt" href="/edit/5?lang=pt" data-lang-switch="pt">PT</a>
+            <a id="delete" href="/delete/5" data-confirm-dialog="delete-dialog">Delete</a>
+            <a id="external" href="https://example.com/">Web</a>
+            <a id="mail" href="mailto:me@example.com">Mail</a>
+            <div class="ProseMirror"><a id="in-editor" href="${ORIGIN}/posts">In the editor</a></div>
+            <form id="search" action="/posts" data-search-form><input type="text" name="search" id="term"></form>
+            ${form}
+            ${DIALOG('lang-switch-dialog')}${DIALOG('leave-dialog')}${DIALOG('delete-dialog')}`;
+        if (dirty !== undefined) {
+            win.smboxDirty = () => dirty;
+        }
+        const navigations = [];
+        const submits = [];
+        doc.getElementById('search').submit = () => submits.push(doc.getElementById('term').value);
+        const dialogs = registry(doc);
+        const options = { win, dialogs, navigate: (href) => navigations.push(href), tracker: createFieldTracker(doc) };
+        attachLangGuard(doc, options);
+        attachLeaveGuard(doc, options);
+        const get = (id) => doc.getElementById(id);
+        // Reports what the guard decided, then stops happy-dom from following the link itself.
+        function click(target) {
+            let prevented;
+            const last = (event) => {
+                prevented = event.defaultPrevented;
+                event.preventDefault();
+            };
+            win.addEventListener('click', last);
+            (typeof target === 'string' ? get(target) : target)
+                .dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+            win.removeEventListener('click', last);
+            return prevented;
+        }
+        function submit(id) {
+            const event = new win.Event('submit', { bubbles: true, cancelable: true });
+            get(id).dispatchEvent(event);
+            return event.defaultPrevented;
+        }
+        const leave = get('leave-dialog');
+        return {
+            win, doc, get, click, submit, leave, navigations, submits,
+            answer: async (selector) => {
+                click(leave.querySelector(selector));
+                await new Promise((resolve) => setTimeout(resolve, 0));
+            },
+            escape: async () => {
+                doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown',
+                    { key: '', keyCode: 27, bubbles: true, cancelable: true }));
+                await new Promise((resolve) => setTimeout(resolve, 0));
+            },
+        };
+    }
+
+    for (const [name, [id, href]] of Object.entries(LINKS)) {
+        test(`a dirty page asks before following ${name}, and Discard goes to the exact link`, async () => {
+            const p = formPage({ dirty: true });
+            assert.equal(p.click(p.get(id).firstElementChild), true);
+            assert.equal(p.leave.hidden, false);
+            assert.deepEqual(p.navigations, []);
+            await p.answer('.dialog-confirm');
+            assert.deepEqual(p.navigations, [ORIGIN + href]);
+        });
+    }
+
+    test('a dirty page asks before a search, and Discard submits the search', async () => {
+        const p = formPage({ dirty: true });
+        p.get('term').value = 'typed term';
+        assert.equal(p.submit('search'), true);
+        assert.equal(p.leave.hidden, false);
+        assert.deepEqual(p.submits, []);
+        await p.answer('.dialog-confirm');
+        assert.deepEqual(p.submits, ['typed term']);
+    });
+
+    test('Keep editing, Escape and a click outside change nothing', async () => {
+        const p = formPage();
+        p.get('date').value = '2020-01-01';
+        p.get('term').value = 'typed term';
+        for (const start of [() => p.click('row'), () => p.submit('search')]) {
+            for (const close of [() => p.answer('.dialog-cancel'), () => p.escape(), () => p.answer('.dialog-backdrop')]) {
+                assert.equal(start(), true);
+                assert.equal(p.leave.hidden, false);
+                await close();
+                assert.equal(p.leave.hidden, true);
+            }
+        }
+        assert.deepEqual(p.navigations, []);
+        assert.deepEqual(p.submits, []);
+        assert.equal(p.get('date').value, '2020-01-01');
+        assert.equal(p.get('term').value, 'typed term');
+    });
+
+    test('a clean page never asks', () => {
+        const p = formPage({ dirty: false });
+        for (const [id] of Object.values(LINKS)) {
+            assert.equal(p.click(id), false, id);
+        }
+        assert.equal(p.submit('search'), false);
+        assert.equal(p.click('pt'), false);
+        assert.equal(p.leave.hidden, true);
+    });
+
+    test('date and ticked categories count', () => {
+        const date = formPage({ dirty: false });
+        date.get('date').value = '2020-01-01';
+        assert.equal(date.click('row'), true);
+
+        const ticked = formPage({ dirty: false });
+        ticked.get('c2').checked = true;
+        assert.equal(ticked.click('row'), true);
+
+        const unticked = formPage({ dirty: false });
+        unticked.get('c1').checked = false;
+        assert.equal(unticked.submit('search'), true);
+    });
+
+    test('a change undone by hand is clean', () => {
+        const p = formPage({ dirty: false });
+        p.get('date').value = '2020-01-01';
+        p.get('c2').checked = true;
+        p.get('date').value = '2026-11-26';
+        p.get('c2').checked = false;
+        assert.equal(p.click('row'), false);
+    });
+
+    test('an invalid stored date is not a change', () => {
+        const p = formPage({ form: POST_FORM.replace('value="2026-11-26"', 'value="soon"') });
+        assert.equal(p.click('row'), false);
+    });
+
+    test('category name and description count', () => {
+        for (const field of ['name', 'description']) {
+            const p = formPage({ form: CATEGORY_FORM, url: '/categories/add' });
+            assert.equal(p.click('row'), false);
+            p.get(field).value = 'typed';
+            assert.equal(p.click('row'), true, field);
+        }
+    });
+
+    test('Cancel, external links and links in the editor never ask', () => {
+        const p = formPage({ dirty: true });
+        for (const id of ['cancel', 'external', 'mail', 'in-editor', 'skip', 'delete']) {
+            assert.equal(p.click(id), false, id);
+        }
+        assert.equal(p.leave.hidden, true);
+    });
+
+    test('Publish and Update never ask, and nothing asks while the page is being saved', () => {
+        const p = formPage();
+        p.get('date').value = '2020-01-01';
+        assert.equal(p.submit('form'), false);
+        assert.equal(p.leave.hidden, true);
+        assert.equal(p.click('row'), false);
+    });
+
+    test('a blocked save keeps the guard', () => {
+        const p = formPage();
+        p.get('date').value = '2020-01-01';
+        p.get('form').addEventListener('submit', (event) => event.preventDefault());
+        p.submit('form');
+        assert.equal(p.click('row'), true);
+    });
+
+    test('a changed date opens the language dialog, not the leave dialog', () => {
+        const p = formPage({ dirty: false });
+        p.get('date').value = '2020-01-01';
+        assert.equal(p.click('pt'), true);
+        assert.equal(p.get('lang-switch-dialog').hidden, false);
+        assert.equal(p.leave.hidden, true);
+    });
+
+    test('a throwing check counts as clean, but other fields still count', () => {
+        const p = formPage();
+        p.win.smboxDirty = () => { throw new Error('broken'); };
+        assert.equal(p.click('row'), false);
+        p.get('date').value = '2020-01-01';
+        assert.equal(p.click('row'), true);
     });
 });

@@ -1,43 +1,47 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{post.show.page.title})}">
 <body>
-<div th:fragment="content">
-    <article>
-        <header class="mb-6">
-            <h1 class="font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="${post.subject}">Post Subject</h1>
-            <div class="mt-2 flex items-center gap-1.5 text-sm text-gray-500">
-                <i class="far fa-calendar"></i>
-                <span th:text="${@localizedDateFormatter.formatIsoDate(post.date, #locale)}">Date</span>
-            </div>
-            <div th:if="${!#sets.isEmpty(post.categories)}" class="mt-3 flex flex-wrap gap-1">
-                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${post.categories}" th:text="${category.name}">Category</span>
-            </div>
-        </header>
-
-        <hr class="mb-6 border-gray-200">
-
-        <div th:if="${post.markdown}" class="md-content font-serif text-lg leading-relaxed text-gray-800" th:utext="${renderedHtml}"></div>
-        <div th:unless="${post.markdown}" class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${post.content}">
-            Post content will appear here...
-        </div>
-
-        <hr class="my-6 border-gray-200">
-
-        <footer class="flex items-center justify-between pt-2">
-            <a th:href="@{${listFilter.listUrl()}}" class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900">
+<div th:fragment="content" class="contents">
+    <section th:replace="~{fragments/post-list :: posts(${false})}"></section>
+    <section data-pane="reading" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
+        <div class="flex flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-6 py-2.5">
+            <a th:href="@{${listFilter.listUrl()}}" data-action="back" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden">
                 <i class="fas fa-arrow-left"></i><span th:text="#{action.back.posts}">Back to posts</span>
             </a>
-            <div class="flex gap-2">
-                <a th:href="@{${listFilter.editUrl(post.id)}}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
-                    <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
-                </a>
-                <a th:href="@{${listFilter.deleteUrl(post.id)}}" data-confirm-dialog="delete-dialog"
-                   class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">
-                    <i class="fas fa-trash"></i><span th:text="#{action.delete}">Delete</span>
-                </a>
-            </div>
-        </footer>
-    </article>
+            <a th:href="@{${listFilter.editUrl(post.id)}}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
+            </a>
+            <a th:href="@{${listFilter.deleteUrl(post.id)}}" data-confirm-dialog="delete-dialog" data-action="delete"
+               class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                <i class="fas fa-trash"></i><span th:text="#{action.delete}">Delete</span>
+            </a>
+        </div>
+        <div id="main-pane" data-main-pane="true" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-none">
+            <p data-notice="hidden-by-filter" th:if="${openPostId != null and !openPostListed}" class="mb-6 max-w-4xl rounded-md border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm text-gray-700">
+                <span th:text="#{post.hidden.by.filter}">This post is not in the list because it does not match the current filter.</span>
+                <a th:href="@{/{id}(id=${post.id})}" data-action="show-all" class="font-medium text-blue-700 underline hover:text-blue-800" th:text="#{post.hidden.show.all}">Show in all posts</a>
+            </p>
+            <article class="max-w-4xl">
+                <header class="mb-6">
+                    <h1 id="page-heading" class="break-words font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="${post.subject}">Post Subject</h1>
+                    <div class="mt-2 flex items-center gap-1.5 text-sm text-gray-500">
+                        <i class="far fa-calendar"></i>
+                        <span th:text="${@localizedDateFormatter.formatIsoDate(post.date, #locale)}">Date</span>
+                    </div>
+                    <div th:if="${!#sets.isEmpty(post.categories)}" class="mt-3 flex flex-wrap gap-1">
+                        <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${post.categories}" th:text="${category.name}">Category</span>
+                    </div>
+                </header>
+
+                <hr class="mb-6 border-gray-200">
+
+                <div th:if="${post.markdown}" class="md-content font-serif text-lg leading-relaxed text-gray-800" th:utext="${renderedHtml}"></div>
+                <div th:unless="${post.markdown}" class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${post.content}">
+                    Post content will appear here...
+                </div>
+            </article>
+        </div>
+    </section>
     <div th:replace="~{fragments/dialog :: dialog('delete-dialog', #{action.delete}, #{post.delete.confirm}, #{action.cancel}, #{action.delete})}"></div>
 </div>
 </body>

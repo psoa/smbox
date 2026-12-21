@@ -54,9 +54,9 @@ JavaFX is bundled as ordinary classpath jars (classifier chosen from the **build
 
 ## Web app (MVC)
 
-- `PostController`: `/` redirects to `/posts`. Also handles `/add`, `/{id}`, `/edit/{id}`, `/delete/{id}`. The edit form POSTs to `/edit` (the id travels in the model attribute). Search (`?search=`) and category filtering (`?category=`) run **in memory** with Java Streams over every post, sorted by date descending, not in SQL. `ListFilter` validates `search`/`category` and builds every filtered link and redirect; `LanguageLinks` (from `GlobalModelAttributes`) builds the EN/PT links for the current page.
+- `PostController`: `/` redirects to `/posts`. Also handles `/add`, `/{id}`, `/edit/{id}`, `/delete/{id}`. The edit form POSTs to `/edit` (the id travels in the model attribute). Publish and Update redirect to the post, and a missing post renders `not-found.html` with status 404. Every handler that renders a page calls `fillList`, because the list is shown beside every post page. Search (`?search=`) and category filtering (`?category=`) run there **in memory** with Java Streams over every post, sorted by date descending, not in SQL. `ListFilter` validates `search`/`category` and builds every filtered link and redirect; `LanguageLinks` (from `GlobalModelAttributes`) builds the EN/PT links for the current page.
 - `CategoryController` follows the same pattern under `/categories/...`. Posts and categories are many-to-many through the `post_category` join table. The owning side is `Post.categories`; `Category.posts` is `mappedBy` + `@JsonIgnore`. Forms send the checked categories as `categoryIds`, and the controller resolves them with `categoryRepository.findAllById`.
-- `GlobalModelAttributes` (`@ControllerAdvice`) adds `sidebarCategories` and `langLinks` to every model, because `layout.html` renders the sidebar and the language switcher on every page.
+- `GlobalModelAttributes` (`@ControllerAdvice`) adds `sidebarCategories` and `langLinks` to every model, because `layout.html` renders the folder pane and the language switcher on every page.
 - Spring Data REST: `PostRepository` is exposed at `/api`, and `CategoryRepository` at `/categories`, which is the same path as the MVC controller.
 - Save and update both call `repository.save(...)`. JPA decides between insert and update based on whether `id` is set.
 
@@ -74,9 +74,10 @@ JavaFX is bundled as ordinary classpath jars (classifier chosen from the **build
 
 ## UI conventions
 
-- Templates in `src/main/resources/templates/` wrap their content in `layout.html` via `th:fragment="layout (content, pageTitle)"`. The layout has a fixed `w-64` left sidebar (categories + "Add New" links, stacked above the content below `md`), `md:pl-64` main content capped at `max-w-3xl`, and a footer. There is no top navbar.
+- Templates in `src/main/resources/templates/` wrap their content in `layout.html` via `th:fragment="layout (content, pageTitle)"`. The layout is full height and the page never scrolls, only the panes do: folder pane (`fragments/folders.html`), post list (`fragments/post-list.html`, on post pages only) and the reading pane. Below `lg` (1024 px) one pane is shown, with a top bar and a "Menu" that repeats the folders, so nothing in `folders.html` may have an `id`.
+- Tests and scripts find elements by `data-*` hooks (`data-pane`, `data-action`, `data-post-row`, `data-folder`, `data-guard-form`...), never by style classes. `panes.js` keeps the list position, and `lang-guard.js` asks before unsaved changes are lost.
 - Tailwind source is `src/main/tailwind/input.css`. It scans `templates/**/*.html`, so a class that appears only in Java code won't be generated. The generated `static/css/app.css` is committed. `font-sans` = Inter (UI), `font-serif` = Merriweather (titles/content). FontAwesome 6.0.0 and the fonts are self-hosted under `static/`, so the app makes no CDN calls.
-- Accent color is `indigo-600`, success actions (save/publish) use `emerald-600`, and destructive actions use a `red-600` outline.
+- Accent color is `blue-600` (hover `blue-700`, focus `blue-500`, selection `blue-50`/`blue-100`), success actions (save/publish) use `emerald-600`, and destructive actions use a `red-600` outline.
 
 ## Things Claude gets wrong
 
@@ -87,4 +88,5 @@ Add a line here when the same mistake happens twice (keep `AGENTS.md` in sync).
 - Adding a message key to one properties file only. Both, same commit, real pt-BR text.
 - Hand-editing `app.css`, `editor.bundle.js` or `THIRD-PARTY-NOTICES.txt` instead of rebuilding them.
 - Tests that start Spring without `@TempDir` for `user.home`: they would touch the real `~/smbox`.
+- Checking only `event.key` in page JS: it is always empty in the JavaFX WebView. Check `event.keyCode` too, and test with an empty `key`.
 - Trusting `AGENTS.md`/docs over the code when they disagree: check the code, then fix the doc.

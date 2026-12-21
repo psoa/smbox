@@ -7,7 +7,7 @@ import br.com.psoa.smbox.model.Post;
 
 /**
  * A post on the list page with its preview precomputed by {@code PostTextService}, so
- * {@code list.html} only prints it. Exposes the post fields the template reads.
+ * {@code fragments/post-list.html} only prints it. Exposes the post fields the template reads.
  */
 public class PostListItem {
 

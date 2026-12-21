@@ -5,8 +5,8 @@
 // No alert/confirm/prompt: they are not wired up in the WebView.
 //
 // It also registers window.smboxDirty() for lang-guard.js: true when the title or the content
-// differs from what the page opened with. Date and categories are ignored on purpose. Checked
-// only when asked (on a language-switch click), never per keystroke.
+// differs from what the page opened with. lang-guard.js itself compares the other fields (date and
+// categories). Checked only when asked (on a click that would leave the page), never per keystroke.
 (() => {
     'use strict';
 
@@ -204,11 +204,12 @@
         }
     });
 
+    // The WebView leaves event.key empty and sets only keyCode (13 Enter, 27 Escape).
     linkInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' || event.keyCode === 13) {
             event.preventDefault();
             applyLink();
-        } else if (event.key === 'Escape') {
+        } else if (event.key === 'Escape' || event.keyCode === 27) {
             event.preventDefault();
             closePopover();
         }

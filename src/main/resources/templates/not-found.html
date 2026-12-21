@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{post.missing.title})}">
+<body>
+<div th:fragment="content" class="contents">
+    <section th:replace="~{fragments/post-list :: posts(${false})}"></section>
+    <section data-pane="reading" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
+        <div class="flex flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-6 py-2.5 lg:hidden">
+            <a th:href="@{${listFilter.listUrl()}}" data-action="back" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 lg:hidden">
+                <i class="fas fa-arrow-left"></i><span th:text="#{action.back.posts}">Back to posts</span>
+            </a>
+        </div>
+        <div id="main-pane" data-main-pane="true" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-none">
+            <div data-empty="missing" class="max-w-4xl">
+                <h1 id="page-heading" class="mb-2 font-serif text-2xl font-bold tracking-tight text-gray-900" th:text="#{post.missing.title}">Post not found</h1>
+                <p class="text-gray-600" th:text="#{post.missing.message}">This post may have been deleted.</p>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>
