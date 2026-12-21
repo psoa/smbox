@@ -116,8 +116,21 @@ The editor is built on TipTap. [AGENTS.md](AGENTS.md) describes the code and the
 [docs/process/README.md](docs/process/README.md) the way changes are planned and reviewed, and
 [docs/requirements/](docs/requirements/README.md) what the app does today.
 
+## License
+
+Copyright (C) 2020-2026 psoa
+
+Smbox is free software: you can use it, study it, change it and share it, including changed versions,
+under the terms of the [GNU General Public License, version 3](LICENSE) (GPL-3.0) or, at your option,
+any later version. If you distribute Smbox or a changed version, you must do so under the same
+licence and make its source code available.
+
+**Smbox is provided "as is", without any warranty.** The author is not responsible for how it is used,
+nor for any loss or damage that results from using it, including the loss of notes. Use it at your
+own risk and keep backups. See sections 15 and 16 of the [licence](LICENSE).
+
 ## Third-party software
 
 Smbox bundles third-party libraries, fonts (Inter, Merriweather) and icons (Font Awesome Free). They
 are listed, with their licences, in
-[THIRD-PARTY-NOTICES.txt](src/main/resources/THIRD-PARTY-NOTICES.txt).
+[THIRD-PARTY-NOTICES.txt](src/main/resources/THIRD-PARTY-NOTICES.txt). They keep their own licences.

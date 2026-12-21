@@ -119,8 +119,23 @@ alterá-lo, o [docs/process/README.md](docs/process/README.md) descreve como as 
 e revisadas, e a pasta [docs/requirements/](docs/requirements/README.md) descreve o que o aplicativo
 faz hoje. Esses documentos estão em inglês.
 
+## Licença
+
+Copyright (C) 2020-2026 psoa
+
+O Smbox é software livre: você pode usá-lo, estudá-lo, alterá-lo e compartilhá-lo, inclusive em
+versões alteradas, nos termos da [Licença Pública Geral GNU, versão 3](LICENSE) (GPL-3.0) ou, se
+preferir, de qualquer versão posterior. Se você distribuir o Smbox ou uma versão alterada, deve fazê-lo
+sob a mesma licença e disponibilizar o código-fonte.
+
+**O Smbox é fornecido "como está", sem nenhuma garantia.** O autor não se responsabiliza pela forma
+como ele é usado, nem por qualquer perda ou dano resultante do seu uso, inclusive a perda de anotações.
+Use por sua conta e risco e mantenha cópias de segurança. Veja as seções 15 e 16 da
+[licença](LICENSE). O texto em inglês da licença é o único com valor legal; esta seção é apenas um
+resumo.
+
 ## Software de terceiros
 
 O Smbox inclui bibliotecas, fontes (Inter e Merriweather) e ícones (Font Awesome Free) de terceiros.
 Eles estão listados, com suas licenças, em
-[THIRD-PARTY-NOTICES.txt](src/main/resources/THIRD-PARTY-NOTICES.txt).
+[THIRD-PARTY-NOTICES.txt](src/main/resources/THIRD-PARTY-NOTICES.txt), e mantêm as próprias licenças.
