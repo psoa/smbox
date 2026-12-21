@@ -105,7 +105,7 @@ class PostReadSideIT {
         assertEquals(snapshot("legacy-show-" + name + ".html"),
             LegacySnapshots.showBlock(page("/" + post.getId()), post.getId()));
         assertEquals(snapshot("legacy-list-" + name + ".html"),
-            LegacySnapshots.listItem(page("/posts"), LegacySnapshots.subject(name), post.getId()));
+            LegacySnapshots.preview(page("/posts"), post.getId()));
     }
 
     @Test
@@ -134,9 +134,9 @@ class PostReadSideIT {
     @Test
     void markdownListPreviewShowsVisibleTextOnly() throws Exception {
         String subject = "Markdown preview " + UUID.randomUUID();
-        markdownPost(subject, MARKDOWN);
+        Post post = markdownPost(subject, MARKDOWN);
 
-        String preview = previewOf(page("/posts"), subject);
+        String preview = HtmlUtils.htmlUnescape(LegacySnapshots.preview(page("/posts"), post.getId()));
         assertTrue(preview.startsWith("Big title Some bold words, highlighted text and a docs link."), preview);
         assertTrue(preview.contains("Name Value alpha beta open task done task <script>alert(1)</script> See picture alt and relative."),
             preview);
@@ -199,13 +199,6 @@ class PostReadSideIT {
         assertTrue(start >= 0, html);
         assertFalse(html.contains("class=\"prose-content"), "a Markdown post must not use the plain block");
         return html.substring(start, html.indexOf("</div>", start));
-    }
-
-    private static String previewOf(String html, String subject) {
-        String article = LegacySnapshots.listItem(html, subject, -1L);
-        String marker = "<div class=\"mt-3 text-sm leading-relaxed text-gray-600\">";
-        int start = article.indexOf("<span>", article.indexOf(marker)) + "<span>".length();
-        return HtmlUtils.htmlUnescape(article.substring(start, article.indexOf("</span>", start)));
     }
 
     private static String snapshot(String name) throws IOException {

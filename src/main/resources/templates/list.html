@@ -4,20 +4,20 @@
 <div th:fragment="content">
     <div class="mb-6 flex items-center justify-between">
         <div>
-            <h1 class="font-serif text-4xl font-bold tracking-tight text-gray-900" th:text="#{post.list.heading}">All Posts</h1>
-            <p class="mt-1 text-sm font-medium text-gray-500">
+            <h1 data-list-heading class="font-serif text-4xl font-bold tracking-tight text-gray-900" th:text="#{post.list.heading}">All Posts</h1>
+            <p data-list-count class="mt-1 text-sm font-medium text-gray-500">
                 <span th:text="${#lists.size(posts)}">0</span>
                 <span th:if="${#lists.size(posts) == 1}" th:text="#{post.count.singular}">post</span>
                 <span th:if="${#lists.size(posts) != 1}" th:text="#{post.count.plural}">posts</span>
             </p>
         </div>
-        <a th:href="@{/add}" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
+        <a th:href="@{/add}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
             <i class="fas fa-plus"></i><span th:text="#{post.write}">Write</span>
         </a>
     </div>
 
     <!-- Search Bar -->
-    <form method="get" action="/posts" class="relative mb-4">
+    <form method="get" action="/posts" data-search-form class="relative mb-4">
         <input type="hidden" name="category" th:if="${selectedCategory != null}" th:value="${selectedCategory}">
         <div class="relative">
             <i class="fas fa-search pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
@@ -28,7 +28,7 @@
                 th:value="${search}"
                 autocomplete="off"
                 class="block w-full rounded-md border border-gray-300 py-2.5 pl-10 pr-24 text-sm placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-            <button type="button" onclick="clearSearch()" title="Clear search" th:if="${search != null && search != ''}"
+            <button type="button" onclick="clearSearch()" data-action="clear-search" title="Clear search" th:if="${search != null && search != ''}"
                     class="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                 <i class="fas fa-times"></i>
             </button>
@@ -59,35 +59,35 @@
 
     <hr class="mb-6 border-gray-200">
 
-    <div th:if="${#lists.isEmpty(posts) && (search == null || search == '') && selectedCategory == null}" class="py-16 text-center">
+    <div data-empty="none" th:if="${#lists.isEmpty(posts) && (search == null || search == '') && selectedCategory == null}" class="py-16 text-center">
         <i class="fas fa-feather-alt mb-4 text-5xl text-gray-300"></i>
         <h3 class="mb-2 font-serif text-lg font-semibold text-gray-500" th:text="#{post.empty.title}">No posts yet</h3>
         <p class="mb-6 text-gray-500" th:text="#{post.empty.message}">Start writing your first post to begin your journey.</p>
-        <a th:href="@{/add}" class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
+        <a th:href="@{/add}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
             <i class="fas fa-plus"></i><span th:text="#{post.empty.cta}">Create Your First Post</span>
         </a>
     </div>
 
-    <div th:if="${#lists.isEmpty(posts) && ((search != null && search != '') || selectedCategory != null)}" class="py-16 text-center">
+    <div data-empty="no-matches" th:if="${#lists.isEmpty(posts) && ((search != null && search != '') || selectedCategory != null)}" class="py-16 text-center">
         <i class="fas fa-search mb-4 text-5xl text-gray-300"></i>
         <h3 class="mb-2 font-serif text-lg font-semibold text-gray-500" th:text="#{post.no.matches.title}">No matches found</h3>
         <p class="text-gray-500">
             <span th:text="#{post.no.matches.message}">Try adjusting your search terms or</span>
-            <a href="/posts" class="font-medium text-indigo-600 hover:text-indigo-500" th:text="#{post.no.matches.view.all}">view all posts</a>.
+            <a href="/posts" data-action="view-all" class="font-medium text-indigo-600 hover:text-indigo-500" th:text="#{post.no.matches.view.all}">view all posts</a>.
         </p>
     </div>
 
     <div th:if="${!#lists.isEmpty(posts)}" class="space-y-4">
         <article class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md" th:each="post : ${posts}">
             <h2 class="font-serif text-xl font-bold leading-snug text-gray-900">
-                <a th:href="@{${listFilter.postUrl(post.id)}}" th:text="${post.subject}" class="hover:text-indigo-600">Post Title</a>
+                <a th:href="@{${listFilter.postUrl(post.id)}}" th:attr="data-post-row=${post.id}" data-row-title th:text="${post.subject}" class="hover:text-indigo-600">Post Title</a>
             </h2>
             <div class="mt-1 flex items-center gap-1.5 text-sm text-gray-500">
                 <i class="far fa-calendar"></i>
                 <span th:text="${@localizedDateFormatter.formatIsoDate(post.date, #locale)}">Date</span>
             </div>
             <div th:if="${!#strings.isEmpty(post.preview)}" class="mt-3 text-sm leading-relaxed text-gray-600">
-                <span th:text="${post.preview}"></span>
+                <span data-row-preview th:text="${post.preview}"></span>
             </div>
             <div th:if="${!#sets.isEmpty(post.categories)}" class="mt-3 flex flex-wrap gap-1">
                 <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${post.categories}" th:text="${category.name}">Category</span>
@@ -96,7 +96,7 @@
                 <a th:href="@{${listFilter.postUrl(post.id)}}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500" th:text="#{action.read.more}">
                     Read more &rarr;
                 </a>
-                <a th:href="@{${listFilter.editUrl(post.id)}}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
+                <a th:href="@{${listFilter.editUrl(post.id)}}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
                     <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
                 </a>
             </div>

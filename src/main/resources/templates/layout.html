@@ -14,7 +14,7 @@
 <body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased">
     <div class="md:flex">
         <!-- Sidebar -->
-        <aside class="w-full border-b border-gray-200 bg-white md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
+        <aside data-pane="folders" class="w-full border-b border-gray-200 bg-white md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
             <div class="flex items-center gap-2 border-b border-gray-200 px-6 py-5">
                 <i class="fas fa-book-open text-indigo-600"></i>
                 <a th:href="@{/posts}" class="font-serif text-lg font-bold tracking-tight text-gray-900">Smbox</a>
@@ -24,7 +24,7 @@
                     <h3 class="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-400" th:text="#{nav.categories}">Categories</h3>
                     <ul class="space-y-1">
                         <li th:each="category : ${sidebarCategories}">
-                            <a th:href="@{/posts(category=${category.id})}" th:text="${category.name}"
+                            <a th:href="@{/posts(category=${category.id})}" th:text="${category.name}" th:attr="data-folder=${category.id},aria-current=${selectedCategory != null and selectedCategory.equals(category.id)} ? 'true' : null"
                                class="block truncate rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                                th:classappend="${selectedCategory != null and selectedCategory.equals(category.id)} ? 'bg-indigo-600 text-white hover:bg-indigo-600 hover:text-white font-medium' : ''">Category</a>
                         </li>
@@ -35,12 +35,12 @@
                     <h3 class="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-400" th:text="#{nav.add.new}">Add New</h3>
                     <ul class="space-y-1">
                         <li>
-                            <a th:href="@{/add}" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900">
+                            <a th:href="@{/add}" data-action="write" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900">
                                 <i class="fas fa-plus w-3.5 text-xs"></i><span th:text="#{nav.add.post}">Add a new post</span>
                             </a>
                         </li>
                         <li>
-                            <a th:href="@{/categories/add}" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900">
+                            <a th:href="@{/categories/add}" data-action="new-category" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900">
                                 <i class="fas fa-plus w-3.5 text-xs"></i><span th:text="#{nav.add.category}">Add a new category</span>
                             </a>
                         </li>
@@ -64,7 +64,7 @@
 
         <!-- Main Content -->
         <div class="flex min-h-screen flex-1 flex-col md:pl-64">
-            <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+            <main data-pane="main" class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
                 <div th:replace="${content}">Content goes here</div>
             </main>
             <footer class="border-t border-gray-200 bg-white py-6 text-center text-sm text-gray-400">

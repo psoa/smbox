@@ -11,7 +11,7 @@
                 <span th:if="${#lists.size(categories) != 1}" th:text="#{category.count.plural}">categories</span>
             </p>
         </div>
-        <a th:href="@{/categories/add}" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
+        <a th:href="@{/categories/add}" data-action="new-category" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
             <i class="fas fa-plus"></i><span th:text="#{category.new}">New Category</span>
         </a>
     </div>
@@ -22,7 +22,7 @@
         <i class="fas fa-tags mb-4 text-5xl text-gray-300"></i>
         <h3 class="mb-2 font-serif text-lg font-semibold text-gray-500" th:text="#{category.empty.title}">No categories yet</h3>
         <p class="mb-6 text-gray-500" th:text="#{category.empty.message}">Create your first category to start organizing your posts.</p>
-        <a th:href="@{/categories/add}" class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
+        <a th:href="@{/categories/add}" data-action="new-category" class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
             <i class="fas fa-plus"></i><span th:text="#{category.empty.cta}">Create Your First Category</span>
         </a>
     </div>
@@ -39,7 +39,7 @@
                 <a th:href="@{/categories/{id}(id=${category.id})}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500" th:text="#{action.view.details}">
                     View details &rarr;
                 </a>
-                <a th:href="@{/categories/edit/{id}(id=${category.id})}" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
+                <a th:href="@{/categories/edit/{id}(id=${category.id})}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
                     <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
                 </a>
             </div>

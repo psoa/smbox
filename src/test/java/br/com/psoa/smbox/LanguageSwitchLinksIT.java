@@ -65,8 +65,6 @@ class LanguageSwitchLinksIT {
         registry.add("spring.datasource.url", SmboxPaths::jdbcUrl);
     }
 
-    private static final String HIGHLIGHT = "bg-indigo-600 text-white hover:bg-indigo-600";
-
     @Autowired
     private MockMvc mockMvc;
 
@@ -129,16 +127,16 @@ class LanguageSwitchLinksIT {
 
         String portuguese = page(pt);
         assertTrue(portuguese.contains("<html lang=\"pt\""));
-        assertEquals(cardTitles(english), cardTitles(portuguese));
-        assertEquals(List.of("/" + f.post().getId() + "?" + query), cardTitles(portuguese));
+        assertEquals(HtmlLinks.rows(english), HtmlLinks.rows(portuguese));
+        assertEquals(List.of("/" + f.post().getId() + "?" + query), HtmlLinks.rows(portuguese));
         boolean search = variant != Variant.CATEGORY;
         boolean category = variant != Variant.SEARCH;
         assertEquals(search ? f.word() : "", HtmlLinks.searchBoxValue(portuguese));
         assertEquals(search, portuguese.matches("(?s).*Encontrado\\(s\\)\\s*</span>\\s*<strong[^>]*>1</strong>.*"),
             "result count line");
         assertEquals(category, portuguese.contains("Filtrando por categoria"));
-        assertEquals(category, portuguese.matches(
-            "(?s).*href=\"/posts\\?category=" + f.category().getId() + "\"[^>]*" + HIGHLIGHT + ".*"), "highlight");
+        assertEquals(category ? List.of(f.category().getId().toString()) : List.of(),
+            HtmlLinks.currentFolders(portuguese), "highlight");
         // The new page's own links drop the old lang.
         assertEquals("/posts?" + query + "&lang=en", HtmlLinks.langHref(portuguese, "en"));
     }
@@ -156,15 +154,14 @@ class LanguageSwitchLinksIT {
         assertTrue(show.contains("<html lang=\"pt\""));
         assertTrue(show.contains(">" + f.post().getSubject() + "<"));
         assertTrue(show.contains("Voltar para posts"));
-        assertEquals("/posts?" + query, HtmlLinks.href(show,
-            "href=\"([^\"]*)\" class=\"inline-flex items-center gap-2 text-sm font-medium text-gray-600"));
+        assertEquals("/posts?" + query, HtmlLinks.action(show, "back"));
         assertEquals("/delete/" + id + "?" + query, HtmlLinks.deleteHref(show));
 
         String ptEdit = HtmlLinks.langHref(page("/edit/" + id + "?" + query), "pt");
         assertEquals("/edit/" + id + "?" + query + "&lang=pt", ptEdit);
         String form = page(ptEdit);
         assertTrue(form.contains("<html lang=\"pt\""));
-        assertEquals("/posts?" + query, cancelHref(form));
+        assertEquals("/posts?" + query, HtmlLinks.action(form, "cancel"));
         assertEquals(variant != Variant.CATEGORY ? f.word() : null, HtmlLinks.hiddenValue(form, "search"));
         assertEquals(variant != Variant.SEARCH ? f.category().getId().toString() : null,
             HtmlLinks.hiddenValue(form, "category"));
@@ -243,12 +240,11 @@ class LanguageSwitchLinksIT {
         String list = page(HtmlLinks.langHref(english, "pt"));
         assertTrue(list.contains("<html lang=\"pt\""));
         assertEquals(term, HtmlLinks.searchBoxValue(list));
-        assertEquals(cardTitles(english), cardTitles(list));
+        assertEquals(HtmlLinks.rows(english), HtmlLinks.rows(list));
 
         String show = page(HtmlLinks.langHref(page(get("/" + post.getId()).param("search", term)), "pt"));
         assertTrue(show.contains("<html lang=\"pt\""));
-        String back = HtmlLinks.href(show,
-            "href=\"([^\"]*)\" class=\"inline-flex items-center gap-2 text-sm font-medium text-gray-600");
+        String back = HtmlLinks.action(show, "back");
         assertEquals(term, HtmlLinks.searchBoxValue(page(back)));
     }
 
@@ -279,13 +275,5 @@ class LanguageSwitchLinksIT {
     private String page(MockHttpServletRequestBuilder request) throws Exception {
         return mockMvc.perform(request).andExpect(status().isOk()).andReturn().getResponse()
             .getContentAsString(StandardCharsets.UTF_8);
-    }
-
-    private static List<String> cardTitles(String html) {
-        return HtmlLinks.allHrefs(html).stream().filter(h -> h.matches("/\\d+(\\?.*)?")).distinct().toList();
-    }
-
-    private static String cancelHref(String form) {
-        return HtmlLinks.href(form, "href=\"([^\"]*)\" class=\"text-sm font-medium text-gray-600 hover:text-gray-900\"");
     }
 }
