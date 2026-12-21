@@ -1,9 +1,14 @@
 # Smbox
 
-Smbox is a desktop app for brainstorming notes. You write dated posts with rich text, sort them into
-categories and search them, in a three-pane window: categories on the left, the post list in the
-middle and the open post on the right. It runs on Linux and Windows, in English or Brazilian
-Portuguese, and works fully offline: your notes stay in a SQLite file in your home folder.
+Smbox is a small, simple desktop app for writing down thoughts that are not meant to be made public.
+Think of free-writing brainstorms, like the ones sometimes suggested during therapy or other
+treatment: it works more like a personal diary than a notes or publishing tool. There is no sharing,
+no account and no cloud; what you write stays on your computer.
+
+You write dated posts with rich text, sort them into categories and search them, in a three-pane
+window: categories on the left, the post list in the middle and the open post on the right. It runs on
+Linux and Windows, in English or Brazilian Portuguese, and works fully offline: your posts stay in a
+SQLite file in your home folder.
 
 ![Smbox with the post list and an open post](docs/images/smbox.png)
 
