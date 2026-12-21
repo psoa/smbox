@@ -112,7 +112,7 @@
   - Header row: bold and shaded.
   - `mark`: yellow-200.
   - `.task-done`: line-through, gray-500.
-- **Link popover:** in-page, with Apply, Remove and Open. It shows a localised error for other URL schemes. Ctrl+click or Open triggers the open-link endpoint; a plain click goes through the navigation guard (§2.6).
+- **Link popover:** in-page, with Apply, Remove and Open. It shows a localised error for other URL schemes. A click (plain or Ctrl) or Open triggers the open-link endpoint (§2.6).
 - **Form integration:**
   - Hidden `content` textarea and `subject` input, filled on submit.
   - The client treats `doc.textContent.trim()===''` as empty. The server does the same check with `VisibleTextExtractor.isBlank`.
@@ -153,13 +153,13 @@
   - Interface, with `HostServicesLinkOpener` as the implementation, published from `start()`.
   - Allowed: http(s) with a host, and mailto. Never `file:`, `javascript:` or relative URLs.
 - **`DesktopController`:** `POST /desktop/open-link` with `{url}`; the `X-Smbox` header is required. Always returns 204, and failures are only logged.
-- **`static/js/smbox-shell.js`** (from `layout.html`): delegated clicks on external links are cancelled and posted to the endpoint. Inside `.ProseMirror` it handles only Ctrl/Meta-click.
+- **`static/js/smbox-shell.js`** (from `layout.html`): delegated clicks on external links are cancelled and posted to the endpoint, inside `.ProseMirror` too.
 - **Guards in `start()`:**
   - On `SCHEDULED`, if the location is not `http://127.0.0.1:<port>/`, cancel the load and open the URL externally if it is allowed.
   - `setCreatePopupHandler(f -> null)`.
 - **Decision (user, 2026-12-21): a plain click on a link in the editor opens the system browser.** The design first said that it only places the cursor, but the app opened it, and the user wants to keep that.
-  - How it works: `smbox-shell.js` returns early without `preventDefault()`, so the WebView starts to follow the link. The guard cancels the load and opens the URL.
-  - Side effect: the WebView may send one request to the site before the load is cancelled, so the site can be asked twice. Ctrl+click, "Open" and links in the post view do not do this.
+  - How it works: `smbox-shell.js` prevents the click and posts the URL to the open-link endpoint, as in the post view. The cursor is still placed, because that happens on mouse down.
+  - Until 2026-12-21 the script left a plain click to the WebView, and the navigation guard opened the link. The WebView had then already sent one request, so the site was asked twice. The guard stays as a safety net.
 - **Context menu:** keep the native one. If the spike shows `preventDefault()` doesn't suppress it, use `setContextMenuEnabled(false)` and add Cut and Copy to the in-page menu. Paste then works by keyboard only, which must be documented.
 - **Language-switch guard (`lang-guard.js`):**
   - Switcher links carry `data-lang-switch`. The add and edit pages register `window.smboxDirty`.

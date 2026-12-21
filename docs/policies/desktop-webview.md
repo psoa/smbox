@@ -11,8 +11,9 @@ JavaFX `WebView` on Linux and Windows.
 2. **No native JS dialogs.** The WebView has no handlers for `alert`, `confirm` or `prompt`, so they do
    nothing or block. Use the in-page `role="dialog"` fragment and `static/js/dialog.js`.
 3. **Links to the web open in the system browser** through `POST /desktop/open-link` →
-   `HostServices`. The WebView never navigates away from `127.0.0.1`: `NavigationPolicy` cancels such a
-   load and opens the link externally (this is how a plain click on a link in the editor works).
+   `HostServices`, from `smbox-shell.js`, which prevents the click so the WebView never requests the page
+   itself. As a safety net, `NavigationPolicy` cancels any load away from `127.0.0.1` and opens it
+   externally.
 4. **Tailwind classes must appear in a template.** Tailwind scans `templates/**/*.html` only, so a class
    used only in Java or JS is not generated. After changing classes, run `./gradlew buildTailwindCss`
    and commit the regenerated `static/css/app.css`.

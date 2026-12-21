@@ -94,7 +94,7 @@ All app files live under `~/smbox/`:
 - The internal server has no authentication. Any local process (or a web page that guesses the port) can call it, including the REST API and the GET-based delete links.
 - No JavaScript dialog handlers (`confirm`/`alert`/`prompt`) are registered on the WebView, so pages must not use them. Confirmations, including Delete, use the in-page dialog (`dialog.js`).
 - ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the JavaFX 25 WebView rejects WOFF2 fonts and draws every weight of a variable font as regular. Font Awesome now also ships as TTF, and Inter and Merriweather as one static WOFF per weight (checked on Linux; Windows not checked). See rule 10 in [desktop-webview.md](../policies/desktop-webview.md).
-- **A plain click on a link in the editor also sends one request from the app itself.** The navigation guard cancels the load and opens the system browser, but the WebView has usually asked the site by then, so the site is asked twice. The page is never shown in Smbox. Links in the post view, Ctrl+click and "open" are not affected.
+- ~~**A plain click on a link in the editor also sends one request from the app itself.**~~ Resolved: the click script handles every external link, in the editor too, and prevents the WebView from loading it, so the site is asked once, by the browser.
 - The WebView keeps cookies in memory only, so the language choice probably resets on restart (see [internationalization.md](internationalization.md)).
 
 ## Planned changes from rich text editing (confirmed)
