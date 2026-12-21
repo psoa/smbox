@@ -155,7 +155,8 @@ tasks.register('testEditorJs', com.github.gradle.node.npm.task.NpmTask) {
 	// Page scripts tested by the frontend tests. Listed one by one: the directory also holds
 	// buildEditorJs's output, which Gradle would flag as an undeclared dependency.
 	inputs.files('src/main/resources/static/js/dialog.js', 'src/main/resources/static/js/lang-guard.js',
-		'src/main/resources/static/js/editor-page.js', 'src/main/resources/static/js/panes.js')
+		'src/main/resources/static/js/editor-page.js', 'src/main/resources/static/js/panes.js',
+		'src/main/resources/static/js/smbox-shell.js')
 	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
 	def marker = layout.buildDirectory.file('test-results/editor-js/passed')
 	outputs.file(marker)
