@@ -25,7 +25,7 @@ posts, with as little typing as possible to start a new one.
 
 - Given the app has started, when the window loads `/`, then the user is redirected to the post list (`/posts`).
 - Given `/posts`, a post, the new-post form or the edit form, then the list is shown beside it (feature [email-layout](../features/email-layout/spec.md); panes and narrow windows: [desktop-shell.md](desktop-shell.md)). On `/posts` the reading pane says "Select a post to read it here."
-- Given there are posts, then they appear newest date first, each as a compact row with: the title (one line, cut with an ellipsis), the date in the current language's long format (e.g. "March 15, 2024" / "15 de março de 2024"), at most two lines of the content preview, and the post's category chips (if any). The whole row is one link to the post. Rows have no "Read more" or "Edit".
+- Given there are posts, then they appear newest date first, each as a compact row with: the title (one line, cut with an ellipsis), the date in the current language's long format (e.g. "March 15, 2024" / "15 de março de 2024"), at most two lines of the content preview, and the post's category chips (if any, in the order of the folder pane). The whole row is one link to the post. Rows have no "Read more" or "Edit".
 - Given a post is open or being edited and is in the list, then its row, and no other, is highlighted.
 - Given the user opens, edits, saves or cancels a post or switches language with the same filter, then the list keeps its scroll position. A row that would be out of sight is scrolled just into view. A new filter starts at the top.
 - Given a post's visible text is longer than 200 characters, then the preview is its first 200 characters followed by "..." (cut to two lines by the row).
@@ -45,7 +45,7 @@ posts, with as little typing as possible to start a new one.
 
 ### View
 
-- Given an existing post, when the user opens it from the list, then the page shows the title, the localised long date, the category chips (if any) and the full content with line breaks and spacing preserved.
+- Given an existing post, when the user opens it from the list, then the page shows the title, the localised long date, the category chips (if any, in the order of the folder pane) and the full content with line breaks and spacing preserved.
 - Given the post page, then its action bar offers "Edit" and "Delete", and in a narrow window also "Back to posts". All keep the filter (see [search-and-filtering.md](search-and-filtering.md)).
 - Given the open post does not match the filter (e.g. after Publish or Update), then it is still shown, no row is highlighted, and a line above it says it is not in the list, with a "Show in all posts" link.
 - Given a post id that does not exist, when its page or edit form is requested, then the response is HTTP 404 and the page shows "Post not found" beside the list, with the filter kept.
@@ -86,8 +86,7 @@ posts, with as little typing as possible to start a new one.
 - No server-side validation in the REST API: posts created through it (see [rest-api.md](rest-api.md)) can have an empty or missing title, content or date. The list, search, post page and edit form still open, and an invalid date is shown as stored. (The HTML forms validate a blank title or content on the server; the date is checked by the browser only.)
 - The default title ("Brainstorm dd/MM/yyyy") is not translated and always uses the day/month/year order.
 - Posts with the same date have no defined secondary order.
-- The order of category chips on a post is not defined: the same post was seen as "Work, Ideas" on one page load and "Ideas, Work" on the next. `Post.categories` is a `HashSet`, and nothing sorts it.
-- Every post page renders the whole list again, so opening a post gets slower as the number of posts grows (about 0.4 s with 600 posts on the development machine).
+- Every post page renders the whole list again, so opening a post gets slower as the number of posts grows (about 0.2 s with 600 posts on the development machine).
 - The edit form ticks current categories by comparing the actual objects loaded in the same request (there is no value equality on categories). It works today but is fragile.
 
 ## Planned change: rich text content and spell checking (confirmed)

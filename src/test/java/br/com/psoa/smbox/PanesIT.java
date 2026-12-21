@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Properties;
 import java.util.Set;
@@ -34,6 +35,7 @@ import java.util.regex.Pattern;
 import br.com.psoa.smbox.model.Category;
 import br.com.psoa.smbox.model.Post;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -375,6 +377,33 @@ class PanesIT {
         String html = page("/" + first.getId() + "?search=First");
         assertEquals("/posts?search=First", HtmlLinks.action(html, "back"));
         assertTrue(html.matches("(?s).*<a [^>]*data-action=\"back\"[^>]*lg:hidden.*"));
+    }
+
+    // --- category chips ---
+
+    // Many categories, so a hash order cannot match by luck. Names run against the ids, so sorting by
+    // name is not the same, and the post is linked to them from the last to the first.
+    @Test
+    void categoryChipsFollowTheFolderOrder() throws Exception {
+        List<Category> categories = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            categories.add(categoryRepository.save(new Category("Chip " + (char) ('Z' - i), "")));
+        }
+        List<String> byId = categories.stream().map(Category::getName).toList();
+        Post post = new Post("2024-05-01", "Many categories", "Some content");
+        post.setCategories(new LinkedHashSet<>(categories.reversed()));
+        Long id = postRepository.save(post).getId();
+
+        String html = page("/" + id);
+        assertEquals(byId, chipNames(html, "folders"), "folder pane");
+        assertAll(
+            () -> assertEquals(byId, chipNames(page("/posts"), "list"), "list row"),
+            () -> assertEquals(byId, chipNames(html, "reading"), "post page"));
+    }
+
+    private static List<String> chipNames(String html, String pane) {
+        return Pattern.compile(">(Chip [A-Z])<").matcher(HtmlLinks.pane(html, pane)).results()
+            .map(match -> match.group(1)).toList();
     }
 
     // --- category pages (criteria 32, 38) ---

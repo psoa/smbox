@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
@@ -39,7 +40,9 @@ public class Post {
     @Convert(converter = ContentFormatConverter.class)
     private ContentFormat contentFormat;
 
+    // By id, the order of the folder pane.
     @ManyToMany
+    @OrderBy("id")
     @JoinTable(
         name = "post_category",
         joinColumns = @JoinColumn(name = "post_id"),

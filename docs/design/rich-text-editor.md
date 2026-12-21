@@ -100,7 +100,7 @@
 - **Extensions:**
   - StarterKit with headings 2 and 3, bold, italic, strike, code, codeBlock, blockquote, lists, hardBreak and undo/redo. No image.
   - Highlight, with the `==` tokenizer and serializer.
-  - Link: `openOnClick:false`; only http(s) and mailto are allowed.
+  - Link: `openOnClick:false` (TipTap itself does not open links; see the decision in §2.6); only http(s) and mailto are allowed.
   - TaskList/TaskItem, nested.
   - TableKit, with paragraph-only cells. **The header row is always on**, and there is no header toggle.
   - Placeholder.
@@ -112,7 +112,7 @@
   - Header row: bold and shaded.
   - `mark`: yellow-200.
   - `.task-done`: line-through, gray-500.
-- **Link popover:** in-page, with Apply, Remove and Open. It shows a localised error for other URL schemes. Ctrl+click or Open triggers the open-link endpoint.
+- **Link popover:** in-page, with Apply, Remove and Open. It shows a localised error for other URL schemes. Ctrl+click or Open triggers the open-link endpoint; a plain click goes through the navigation guard (§2.6).
 - **Form integration:**
   - Hidden `content` textarea and `subject` input, filled on submit.
   - The client treats `doc.textContent.trim()===''` as empty. The server does the same check with `VisibleTextExtractor.isBlank`.
@@ -153,10 +153,13 @@
   - Interface, with `HostServicesLinkOpener` as the implementation, published from `start()`.
   - Allowed: http(s) with a host, and mailto. Never `file:`, `javascript:` or relative URLs.
 - **`DesktopController`:** `POST /desktop/open-link` with `{url}`; the `X-Smbox` header is required. Always returns 204, and failures are only logged.
-- **`static/js/smbox-shell.js`** (from `layout.html`): delegated clicks on external links are cancelled and posted to the endpoint. Inside `.ProseMirror`, only Ctrl/Meta-click opens a link.
+- **`static/js/smbox-shell.js`** (from `layout.html`): delegated clicks on external links are cancelled and posted to the endpoint. Inside `.ProseMirror` it handles only Ctrl/Meta-click.
 - **Guards in `start()`:**
   - On `SCHEDULED`, if the location is not `http://127.0.0.1:<port>/`, cancel the load and open the URL externally if it is allowed.
   - `setCreatePopupHandler(f -> null)`.
+- **Decision (user, 2026-12-21): a plain click on a link in the editor opens the system browser.** The design first said that it only places the cursor, but the app opened it, and the user wants to keep that.
+  - How it works: `smbox-shell.js` returns early without `preventDefault()`, so the WebView starts to follow the link. The guard cancels the load and opens the URL.
+  - Side effect: the WebView may send one request to the site before the load is cancelled, so the site can be asked twice. Ctrl+click, "Open" and links in the post view do not do this.
 - **Context menu:** keep the native one. If the spike shows `preventDefault()` doesn't suppress it, use `setContextMenuEnabled(false)` and add Cut and Copy to the in-page menu. Paste then works by keyboard only, which must be documented.
 - **Language-switch guard (`lang-guard.js`):**
   - Switcher links carry `data-lang-switch`. The add and edit pages register `window.smboxDirty`.

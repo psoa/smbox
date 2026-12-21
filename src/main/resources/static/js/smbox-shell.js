@@ -1,7 +1,9 @@
 // Smbox desktop shell: links that leave the app open in the system browser (or mail program)
 // through POST /desktop/open-link, so the app window never navigates away. Same-origin links
-// behave as usual. Inside the editor (.ProseMirror) only Ctrl/Meta+click opens a link; a plain
-// click just places the cursor. No dialogs (alert/confirm/prompt are not wired up in the WebView).
+// behave as usual. Inside the editor (.ProseMirror) this script handles only Ctrl/Meta+click. A plain
+// click opens the link too, on purpose: the WebView starts to follow it, and the navigation guard in
+// SmboxApplication cancels that load and opens the link externally.
+// No dialogs (alert/confirm/prompt are not wired up in the WebView).
 (() => {
     'use strict';
 

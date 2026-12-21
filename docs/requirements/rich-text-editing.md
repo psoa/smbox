@@ -66,7 +66,7 @@ that I chose to validate the text not the S.O. language."
 
 - Given selected text in the editor, when the user adds a link, then they enter an http(s) or mailto address in an in-page field (not a browser `prompt()` dialog). Other schemes (e.g. `javascript:`, `file:`) are refused with a localised message.
 - Given a link in the post view, when the user clicks it, then it opens in the **system's default web browser** (or default mail program for `mailto:`). The Smbox window stays on the same page.
-- Given a link in the editor, when the user Ctrl+clicks it or uses the link's own "open" action, then it opens in the system's default browser. A plain click only places the cursor for editing.
+- Given a link in the editor, when the user clicks it, Ctrl+clicks it or uses the link's own "open" action, then it opens in the system's default browser (or default mail program for `mailto:`). The Smbox window stays on the form and unsaved changes are kept. (User decision, 2026-12-21: a plain click opens the link. Before, this file said it only places the cursor.)
 - Given any link anywhere in a post, then it never navigates the Smbox window itself, on Linux or Windows.
 - Given the system has no default browser, or opening fails, then the Smbox window stays where it is and nothing else happens (no crash).
 

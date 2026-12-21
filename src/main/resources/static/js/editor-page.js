@@ -204,11 +204,12 @@
         }
     });
 
+    // The WebView leaves event.key empty and sets only keyCode (13 Enter, 27 Escape).
     linkInput.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' || event.keyCode === 13) {
             event.preventDefault();
             applyLink();
-        } else if (event.key === 'Escape') {
+        } else if (event.key === 'Escape' || event.keyCode === 27) {
             event.preventDefault();
             closePopover();
         }
