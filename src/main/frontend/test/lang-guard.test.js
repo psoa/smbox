@@ -168,6 +168,28 @@ describe('dialog: focus', () => {
         assert.equal(p.doc.activeElement, trigger);
     });
 
+    // The JavaFX WebView leaves event.key and event.code empty; only keyCode is set.
+    test('Escape closes the dialog when only keyCode is set', async () => {
+        const p = page({ dirty: true });
+        p.click('#pt');
+        assert.equal(p.key('', { keyCode: 27 }).defaultPrevented, true);
+        await p.settle();
+        assert.equal(p.dialog.hidden, true);
+        assert.deepEqual(p.navigations, []);
+    });
+
+    test('Tab stays inside when only keyCode is set', () => {
+        const p = page({ dirty: true });
+        p.click('#pt');
+        const stay = p.dialog.querySelector('.dialog-cancel');
+        const anyway = p.dialog.querySelector('.dialog-confirm');
+        anyway.focus();
+        assert.equal(p.key('', { keyCode: 9 }).defaultPrevented, true);
+        assert.equal(p.doc.activeElement, stay, 'Tab from the last button wraps to the first');
+        assert.equal(p.key('', { keyCode: 9, shiftKey: true }).defaultPrevented, true);
+        assert.equal(p.doc.activeElement, anyway, 'Shift+Tab from the first wraps to the last');
+    });
+
     test('opening twice returns the same pending answer', async () => {
         const p = page();
         const dialog = createDialog(p.dialog);
