@@ -12,13 +12,13 @@
         <div>
             <label for="date" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.date}">Date</label>
             <input type="date" id="date" th:field="*{date}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
         </div>
 
         <div>
             <label for="subject" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.title}">Title</label>
             <input type="text" id="subject" th:field="*{subject}" th:placeholder="#{field.title.placeholder}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <p th:if="${#fields.hasErrors('subject')}" data-field-error th:errors="*{subject}" class="mt-1 text-sm text-red-600">Title error</p>
         </div>
 
@@ -26,7 +26,7 @@
             <label for="content" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.content}">Content</label>
             <div th:replace="~{fragments/editor :: editor}"></div>
             <textarea id="content" name="content" th:text="${editorMarkdown}" rows="15" th:placeholder="#{field.content.placeholder}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-3 font-serif text-lg leading-relaxed focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"></textarea>
+                class="block w-full rounded-md border border-gray-300 px-3 py-3 font-serif text-lg leading-relaxed focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
             <p th:if="${#fields.hasErrors('content')}" data-field-error th:errors="*{content}" class="mt-1 text-sm text-red-600">Content error</p>
         </div>
 
@@ -37,7 +37,7 @@
                     <input type="checkbox" name="categoryIds" title="Category"
                         th:id="${'category-' + category.id}" th:value="${category.id}" th:title="${category.name}"
                         th:checked="${post.categories.contains(category)}"
-                        class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                     <span th:text="${category.name}">Category</span>
                 </label>
             </div>

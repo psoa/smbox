@@ -102,7 +102,7 @@ Add a line here when the same mistake happens twice, and keep `CLAUDE.md` in syn
 - **Base Layout**: `layout.html` - fixed left sidebar (`md:w-64`) listing categories and "Add New" links, plus main content area with `md:pl-64` offset and a bottom footer
 - **CSS System**: Local Tailwind CLI build (`static/css/app.css`) + self-hosted FontAwesome 6.0.0 and Inter/Merriweather
   - `tailwind.config.js` maps `font-sans` → Inter, `font-serif` → Merriweather
-  - Accent color: `indigo-600`; success actions: `emerald-600`; destructive: `red-600` outline
+  - Accent color: `blue-600` (hover `blue-700`, focus `blue-500`, selection `blue-50`/`blue-100`); success actions: `emerald-600`; destructive: `red-600` outline
 - **Key Templates**:
   - `list.html` - displays posts with search bar and category filter; client-side no-JS filtering is absent — all filtering is Java Streams in controller
   - `show.html` - single post view with edit/delete links

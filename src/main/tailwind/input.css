@@ -46,13 +46,13 @@
 .md-content h6 { font-size: 1em; }
 
 .md-content a {
-    color: #4f46e5; /* indigo-600 */
+    color: #2563eb; /* blue-600 */
     text-decoration: underline;
     text-underline-offset: 2px;
 }
 
 .md-content a:hover {
-    color: #6366f1; /* indigo-500 */
+    color: #1d4ed8; /* blue-700 */
 }
 
 .md-content ul,
@@ -100,8 +100,8 @@
 }
 
 .md-content .task-box[aria-checked="true"] {
-    border-color: #4f46e5; /* indigo-600 */
-    background-color: #4f46e5;
+    border-color: #2563eb; /* blue-600 */
+    background-color: #2563eb;
 }
 
 .md-content .task-box[aria-checked="true"]::after {
@@ -118,7 +118,7 @@
 
 .md-content blockquote {
     padding-left: 1em;
-    border-left: 4px solid #c7d2fe; /* indigo-200 */
+    border-left: 4px solid #bfdbfe; /* blue-200 */
     color: #4b5563; /* gray-600 */
     font-style: italic;
 }
@@ -192,8 +192,8 @@
 }
 
 .smbox-editor:focus-within {
-    border-color: #6366f1; /* indigo-500 */
-    box-shadow: 0 0 0 1px #6366f1;
+    border-color: #3b82f6; /* blue-500 */
+    box-shadow: 0 0 0 1px #3b82f6;
 }
 
 .editor-toolbar {
@@ -234,13 +234,13 @@
 }
 
 .editor-toolbar button.is-active {
-    background-color: #e0e7ff; /* indigo-100 */
-    color: #4f46e5; /* indigo-600 */
+    background-color: #dbeafe; /* blue-100 */
+    color: #1d4ed8; /* blue-700 */
 }
 
 .editor-toolbar button:focus-visible,
 .editor-link-popover button:focus-visible {
-    outline: 2px solid #6366f1; /* indigo-500 */
+    outline: 2px solid #3b82f6; /* blue-500 */
     outline-offset: 1px;
 }
 
@@ -276,9 +276,9 @@
 }
 
 .editor-link-popover input:focus {
-    border-color: #6366f1; /* indigo-500 */
+    border-color: #3b82f6; /* blue-500 */
     outline: none;
-    box-shadow: 0 0 0 1px #6366f1;
+    box-shadow: 0 0 0 1px #3b82f6;
 }
 
 .editor-link-popover input[aria-invalid="true"] {
@@ -287,13 +287,13 @@
 
 .editor-link-popover button.editor-link-primary {
     padding: 0 0.75rem;
-    background-color: #4f46e5; /* indigo-600 */
+    background-color: #2563eb; /* blue-600 */
     color: #fff;
     font-weight: 500;
 }
 
 .editor-link-popover button.editor-link-primary:hover {
-    background-color: #6366f1; /* indigo-500 */
+    background-color: #1d4ed8; /* blue-700 */
     color: #fff;
 }
 
@@ -342,7 +342,7 @@
 .ProseMirror ul[data-type="taskList"] > li > label input {
     width: 1em;
     height: 1em;
-    accent-color: #4f46e5; /* indigo-600 */
+    accent-color: #2563eb; /* blue-600 */
 }
 
 .ProseMirror ul[data-type="taskList"] > li > div {
@@ -377,7 +377,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background-color: rgba(99, 102, 241, 0.15); /* indigo-500 */
+    background-color: rgba(59, 130, 246, 0.15); /* blue-500 */
     pointer-events: none;
 }
 
@@ -387,7 +387,7 @@
     right: -2px;
     bottom: 0;
     width: 4px;
-    background-color: #a5b4fc; /* indigo-300 */
+    background-color: #93c5fd; /* blue-300 */
     pointer-events: none;
 }
 
@@ -396,7 +396,7 @@
 }
 
 .ProseMirror-selectednode {
-    outline: 2px solid #6366f1; /* indigo-500 */
+    outline: 2px solid #3b82f6; /* blue-500 */
 }
 
 .ProseMirror .ProseMirror-gapcursor:after {
@@ -473,7 +473,7 @@
 }
 
 .smbox-dialog .dialog-actions button:focus-visible {
-    outline: 2px solid #6366f1; /* indigo-500 */
+    outline: 2px solid #3b82f6; /* blue-500 */
     outline-offset: 2px;
 }
 

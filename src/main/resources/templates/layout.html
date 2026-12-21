@@ -16,7 +16,7 @@
         <!-- Sidebar -->
         <aside data-pane="folders" class="w-full border-b border-gray-200 bg-white md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
             <div class="flex items-center gap-2 border-b border-gray-200 px-6 py-5">
-                <i class="fas fa-book-open text-indigo-600"></i>
+                <i class="fas fa-book-open text-blue-600"></i>
                 <a th:href="@{/posts}" class="font-serif text-lg font-bold tracking-tight text-gray-900">Smbox</a>
             </div>
             <nav class="flex-1 overflow-y-auto px-4 py-6 md:space-y-8">
@@ -25,8 +25,8 @@
                     <ul class="space-y-1">
                         <li th:each="category : ${sidebarCategories}">
                             <a th:href="@{/posts(category=${category.id})}" th:text="${category.name}" th:attr="data-folder=${category.id},aria-current=${selectedCategory != null and selectedCategory.equals(category.id)} ? 'true' : null"
-                               class="block truncate rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                               th:classappend="${selectedCategory != null and selectedCategory.equals(category.id)} ? 'bg-indigo-600 text-white hover:bg-indigo-600 hover:text-white font-medium' : ''">Category</a>
+                               class="block truncate rounded-md px-3 py-2 text-sm"
+                               th:classappend="${selectedCategory != null and selectedCategory.equals(category.id)} ? 'bg-blue-100 text-blue-800 font-medium' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'">Category</a>
                         </li>
                     </ul>
                     <p th:if="${#lists.isEmpty(sidebarCategories)}" class="px-3 text-sm text-gray-400" th:text="#{nav.no.categories}">No categories yet.</p>
@@ -52,12 +52,12 @@
                 <div class="flex items-center gap-2 text-xs text-gray-500">
                     <i class="fas fa-globe"></i>
                     <a th:href="@{${langLinks?.en ?: '/posts?lang=en'}}" data-lang-switch="en"
-                       class="rounded px-1.5 py-0.5 transition hover:text-indigo-600"
-                       th:classappend="${#locale.language == 'en'} ? 'font-semibold text-indigo-600 bg-indigo-50' : ''">EN</a>
+                       class="rounded px-1.5 py-0.5 transition hover:text-blue-600"
+                       th:classappend="${#locale.language == 'en'} ? 'font-semibold text-blue-700 bg-blue-50' : ''">EN</a>
                     <span class="text-gray-300">|</span>
                     <a th:href="@{${langLinks?.pt ?: '/posts?lang=pt'}}" data-lang-switch="pt"
-                       class="rounded px-1.5 py-0.5 transition hover:text-indigo-600"
-                       th:classappend="${#locale.language == 'pt'} ? 'font-semibold text-indigo-600 bg-indigo-50' : ''">PT</a>
+                       class="rounded px-1.5 py-0.5 transition hover:text-blue-600"
+                       th:classappend="${#locale.language == 'pt'} ? 'font-semibold text-blue-700 bg-blue-50' : ''">PT</a>
                 </div>
             </div>
         </aside>

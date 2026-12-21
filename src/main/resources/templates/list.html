@@ -27,12 +27,12 @@
                 th:placeholder="#{post.search.placeholder}"
                 th:value="${search}"
                 autocomplete="off"
-                class="block w-full rounded-md border border-gray-300 py-2.5 pl-10 pr-24 text-sm placeholder-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                class="block w-full rounded-md border border-gray-300 py-2.5 pl-10 pr-24 text-sm placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <button type="button" onclick="clearSearch()" data-action="clear-search" title="Clear search" th:if="${search != null && search != ''}"
                     class="absolute right-16 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                 <i class="fas fa-times"></i>
             </button>
-            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500" title="Search">
+            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700" title="Search">
                 <i class="fas fa-search"></i>
             </button>
         </div>
@@ -63,7 +63,7 @@
         <i class="fas fa-feather-alt mb-4 text-5xl text-gray-300"></i>
         <h3 class="mb-2 font-serif text-lg font-semibold text-gray-500" th:text="#{post.empty.title}">No posts yet</h3>
         <p class="mb-6 text-gray-500" th:text="#{post.empty.message}">Start writing your first post to begin your journey.</p>
-        <a th:href="@{/add}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-indigo-500">
+        <a th:href="@{/add}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700">
             <i class="fas fa-plus"></i><span th:text="#{post.empty.cta}">Create Your First Post</span>
         </a>
     </div>
@@ -73,14 +73,14 @@
         <h3 class="mb-2 font-serif text-lg font-semibold text-gray-500" th:text="#{post.no.matches.title}">No matches found</h3>
         <p class="text-gray-500">
             <span th:text="#{post.no.matches.message}">Try adjusting your search terms or</span>
-            <a href="/posts" data-action="view-all" class="font-medium text-indigo-600 hover:text-indigo-500" th:text="#{post.no.matches.view.all}">view all posts</a>.
+            <a href="/posts" data-action="view-all" class="font-medium text-blue-600 hover:text-blue-700" th:text="#{post.no.matches.view.all}">view all posts</a>.
         </p>
     </div>
 
     <div th:if="${!#lists.isEmpty(posts)}" class="space-y-4">
         <article class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md" th:each="post : ${posts}">
             <h2 class="font-serif text-xl font-bold leading-snug text-gray-900">
-                <a th:href="@{${listFilter.postUrl(post.id)}}" th:attr="data-post-row=${post.id}" data-row-title th:text="${post.subject}" class="hover:text-indigo-600">Post Title</a>
+                <a th:href="@{${listFilter.postUrl(post.id)}}" th:attr="data-post-row=${post.id}" data-row-title th:text="${post.subject}" class="hover:text-blue-600">Post Title</a>
             </h2>
             <div class="mt-1 flex items-center gap-1.5 text-sm text-gray-500">
                 <i class="far fa-calendar"></i>
@@ -93,7 +93,7 @@
                 <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${post.categories}" th:text="${category.name}">Category</span>
             </div>
             <div class="mt-4 flex items-center justify-between">
-                <a th:href="@{${listFilter.postUrl(post.id)}}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500" th:text="#{action.read.more}">
+                <a th:href="@{${listFilter.postUrl(post.id)}}" class="text-sm font-medium text-blue-600 hover:text-blue-700" th:text="#{action.read.more}">
                     Read more &rarr;
                 </a>
                 <a th:href="@{${listFilter.editUrl(post.id)}}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50">

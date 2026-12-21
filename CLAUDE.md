@@ -76,7 +76,7 @@ JavaFX is bundled as ordinary classpath jars (classifier chosen from the **build
 
 - Templates in `src/main/resources/templates/` wrap their content in `layout.html` via `th:fragment="layout (content, pageTitle)"`. The layout has a fixed `w-64` left sidebar (categories + "Add New" links, stacked above the content below `md`), `md:pl-64` main content capped at `max-w-3xl`, and a footer. There is no top navbar.
 - Tailwind source is `src/main/tailwind/input.css`. It scans `templates/**/*.html`, so a class that appears only in Java code won't be generated. The generated `static/css/app.css` is committed. `font-sans` = Inter (UI), `font-serif` = Merriweather (titles/content). FontAwesome 6.0.0 and the fonts are self-hosted under `static/`, so the app makes no CDN calls.
-- Accent color is `indigo-600`, success actions (save/publish) use `emerald-600`, and destructive actions use a `red-600` outline.
+- Accent color is `blue-600` (hover `blue-700`, focus `blue-500`, selection `blue-50`/`blue-100`), success actions (save/publish) use `emerald-600`, and destructive actions use a `red-600` outline.
 
 ## Things Claude gets wrong
 
