@@ -94,14 +94,14 @@ All app files live under `~/smbox/`:
 - The internal server has no authentication. Any local process (or a web page that guesses the port) can call it, including the REST API and the GET-based delete links.
 - No JavaScript dialog handlers (`confirm`/`alert`/`prompt`) are registered on the WebView, so pages must not use them. Confirmations, including Delete, use the in-page dialog (`dialog.js`).
 - ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the JavaFX 25 WebView rejects WOFF2 fonts and draws every weight of a variable font as regular. Font Awesome now also ships as TTF, and Inter and Merriweather as one static WOFF per weight (checked on Linux; Windows not checked). See rule 10 in [desktop-webview.md](../policies/desktop-webview.md).
-- Clicking an external link today would navigate the app window itself away from Smbox, with no back button.
+- **A plain click on a link in the editor also sends one request from the app itself.** The navigation guard cancels the load and opens the system browser, but the WebView has usually asked the site by then, so the site is asked twice. The page is never shown in Smbox. Links in the post view, Ctrl+click and "open" are not affected.
 - The WebView keeps cookies in memory only, so the language choice probably resets on restart (see [internationalization.md](internationalization.md)).
 
 ## Planned changes from rich text editing (confirmed)
 
 See [rich-text-editing.md](rich-text-editing.md). Desktop-level requirements it adds:
 
-- **External links open in the system's default browser** (or mail program for `mailto:`) on Linux and Windows, from the post view and from the editor (Ctrl+click or the link's "open" action). The Smbox window never navigates to an external page. Only http(s) and mailto links are allowed.
+- **External links open in the system's default browser** (or mail program for `mailto:`) on Linux and Windows, from the post view and from the editor (click, Ctrl+click or the link's "open" action). The Smbox window never navigates to an external page. Only http(s) and mailto links are allowed.
 - **No native JS dialogs.** New warnings (e.g. switching language with unsaved changes) are in-page dialogs, because the WebView's `confirm()`/`alert()`/`prompt()` are not wired up.
 - **New data files:** personal spell-check word lists, one per language (English and pt-BR), stored under `~/smbox/` through the single source of file locations. They survive restarts and upgrades and are never deleted by the app. They are added to the data locations table once their names are decided.
 - **Language persistence:** the chosen language must survive restarts, because spell checking depends on it.
