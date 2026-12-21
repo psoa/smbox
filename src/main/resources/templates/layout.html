@@ -47,5 +47,6 @@
     <main class="flex min-h-0 min-w-0 flex-1"><th:block th:replace="${content}"></th:block></main>
 
     <div th:replace="~{fragments/dialog :: dialog('lang-switch-dialog', #{lang.switch.title}, #{lang.switch.body}, #{lang.switch.stay}, #{lang.switch.anyway})}"></div>
+    <div th:replace="~{fragments/dialog :: dialog('leave-dialog', #{leave.title}, #{leave.body}, #{leave.stay}, #{leave.discard})}"></div>
 </body>
 </html>
