@@ -2,7 +2,7 @@
 
 - **Spec:** [spec.md](spec.md) (accepted 2026-12-21)
 - **Author:** written by Claude Code (smbox-architect) on 2026-12-21
-- **Status:** accepted <!-- draft | in review | accepted | done | superseded. Only the user sets "accepted". -->
+- **Status:** done <!-- draft | in review | accepted | done | superseded. Only the user sets "accepted". -->
 - **Branch:** feature/email-layout
 
 Write the plan so that someone who has not seen the conversation could implement it from this file
@@ -499,9 +499,10 @@ before the last fix (scroll bars over dialogs, CSS only); the dialogs and M12 we
 - [x] **M3 Flow:** Write, Publish, Edit, Update, Delete, each with and without a filter. Open `/{id}` of a post
       in the list after deleting it with `curl -X DELETE $B/api/{id}`: "Post not found", and the list works.
       *Done.* Without a filter, and with a search plus a category.
-- [ ] **M4 Keys:** open a post and press Page Down without clicking: the post scrolls. On the start page the
+- [x] **M4 Keys:** open a post and press Page Down without clicking: the post scrolls. On the start page the
       list scrolls. Click an empty part of the list on a post page: the keys scroll the list.
-      *Partly done.* Post and start page: done. The last part cannot be done as written: a list long enough to
+      *Done, with a substitute for the last part, accepted by the user on 2026-12-21.* Post and start page: done. The last part cannot be done as
+      written: a list long enough to
       scroll has no empty part, because its rows are links that touch each other. Checked instead: after pressing the
       mouse on a row and releasing it elsewhere, Page Down scrolls the list and not the post.
 - [x] **M5 Unsaved changes:** change the title, then the content, date and categories in turn. Try every link of
