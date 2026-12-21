@@ -66,7 +66,6 @@ class ListFilterFlowIT {
         registry.add("spring.datasource.url", SmboxPaths::jdbcUrl);
     }
 
-    private static final String CATEGORY_LINE = "Filtering by category";
 
     @Autowired
     private MockMvc mockMvc;
@@ -122,8 +121,7 @@ class ListFilterFlowIT {
         long id = f.post().getId();
 
         assertEquals("/" + id + "?" + query, HtmlLinks.rowHref(list, id));
-        assertEquals(List.of("/" + id + "?" + query, "/" + id + "?" + query, "/edit/" + id + "?" + query),
-            HtmlLinks.allHrefs(row(list, f.post())), "title, Read more, Edit");
+        assertEquals(List.of("/" + id + "?" + query), HtmlLinks.allHrefs(row(list, f.post())), "the row is one link");
     }
 
     @Test
@@ -132,7 +130,7 @@ class ListFilterFlowIT {
         long id = f.post().getId();
         String row = row(page("/posts"), f.post());
 
-        assertEquals(List.of("/" + id, "/" + id, "/edit/" + id), HtmlLinks.allHrefs(row));
+        assertEquals(List.of("/" + id), HtmlLinks.allHrefs(row));
         assertFalse(row.contains("?"), row);
     }
 
@@ -142,7 +140,7 @@ class ListFilterFlowIT {
         String html = page("/posts?category=999999999");
 
         assertTrue(html.contains("No matches found"));
-        assertTrue(html.contains(CATEGORY_LINE));
+        assertEquals("Unknown category", HtmlLinks.listHeading(html));
         assertEquals("/posts?category=999999999",
             HtmlLinks.action(page("/posts?search=x&category=999999999"), "clear-search"));
 
@@ -159,6 +157,7 @@ class ListFilterFlowIT {
         String html = page(get("/posts").param("category", raw));
 
         assertEquals("/" + id, HtmlLinks.rowHref(html, id));
+        assertEquals("All Posts", HtmlLinks.listHeading(html));
         assertNoCategoryState(html);
 
         String show = page(get("/" + id).param("category", raw));
@@ -354,8 +353,8 @@ class ListFilterFlowIT {
         assertEquals(term, HtmlLinks.searchBoxValue(list));
         assertEquals(results, HtmlLinks.rows(list));
 
-        // card Edit -> Update
-        String form = page(rowEditHref(original, post));
+        // row -> post -> Edit -> Update
+        String form = page(editHref(original, post));
         assertEquals(term, HtmlLinks.hiddenValue(form, "search"));
         String updated = mockMvc.perform(update(post, post.getSubject(), category)
                 .param("search", HtmlLinks.hiddenValue(form, "search")))
@@ -428,7 +427,6 @@ class ListFilterFlowIT {
         for (String path : new String[] {"/" + f.post().getId(), "/edit/" + f.post().getId()}) {
             String html = page(path + "?" + query);
             assertEquals(List.of(), HtmlLinks.currentFolders(html), path);
-            assertFalse(html.contains(CATEGORY_LINE), path);
         }
     }
 
@@ -468,7 +466,7 @@ class ListFilterFlowIT {
     void cancelReturnsToThePost(Variant variant) throws Exception {
         Fixture f = fixture();
         String query = variant.query(f);
-        String form = page(rowEditHref(page("/posts?" + query), f.post()));
+        String form = page(editHref(page("/posts?" + query), f.post()));
 
         String cancel = HtmlLinks.action(form, "cancel");
         assertEquals("/" + f.post().getId() + "?" + query, cancel);
@@ -608,7 +606,7 @@ class ListFilterFlowIT {
         assertEquals(search, HtmlLinks.hasAction(list, "clear-search"), "clear (x) button");
         assertEquals(search, list.matches("(?s).*Found\\s*</span>\\s*<strong[^>]*>" + count + "</strong>.*"),
             "Found N result(s) line");
-        assertEquals(category, list.contains(CATEGORY_LINE));
+        assertEquals(category ? f.category().getName() : "All Posts", HtmlLinks.listHeading(list));
         assertEquals(category ? List.of(Long.toString(categoryId)) : List.of(), HtmlLinks.currentFolders(list),
             "category highlighted");
     }
@@ -620,7 +618,6 @@ class ListFilterFlowIT {
     }
 
     private void assertNoCategoryState(String html) {
-        assertFalse(html.contains(CATEGORY_LINE), "no 'Filtering by category' line");
         assertEquals(List.of(), HtmlLinks.currentFolders(html), "no highlighted category");
         for (String href : HtmlLinks.allHrefs(html)) {
             assertFalse(href.contains("category=") && !href.matches("/posts\\?category=\\d+"), href);
@@ -636,14 +633,15 @@ class ListFilterFlowIT {
             .getContentAsString(StandardCharsets.UTF_8);
     }
 
-    // From the row link of a post to the end of its card.
+    // The row of a post.
     private static String row(String html, Post post) {
         int at = html.indexOf("data-post-row=\"" + post.getId() + "\"");
         assertTrue(at >= 0, "no row for " + post.getSubject());
-        return html.substring(html.lastIndexOf('<', at), html.indexOf("</article>", at));
+        return html.substring(html.lastIndexOf('<', at), html.indexOf("</li>", at));
     }
 
-    private static String rowEditHref(String html, Post post) {
-        return HtmlLinks.action(row(html, post), "edit");
+    /** The Edit link of the post page, opened from its row. */
+    private String editHref(String list, Post post) throws Exception {
+        return HtmlLinks.action(page(HtmlLinks.rowHref(list, post.getId())), "edit");
     }
 }

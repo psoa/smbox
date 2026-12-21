@@ -98,6 +98,11 @@ final class HtmlLinks {
         return HtmlUtils.htmlUnescape(title.substring(title.indexOf('>') + 1, title.indexOf("</")));
     }
 
+    /** The heading of the post list: the category's name, "All Posts" or "Unknown category". */
+    static String listHeading(String html) {
+        return href(html, "data-list-heading[^>]*>([^<]*)<");
+    }
+
     /** The post id of the highlighted row, or null when no row is. Fails when there are several. */
     static String currentRow(String html) {
         List<String> current = tagsWith(html, "data-post-row=\"").stream()

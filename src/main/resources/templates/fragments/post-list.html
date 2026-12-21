@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+    The post list: heading, count, search box and one compact row per post. PostController.fillList
+    puts everything it reads in the model. `main` is true on /posts, where the list is the main pane.
+    The loop variable is `row`, because `post` is the open post.
+-->
+<section th:fragment="posts(main)" aria-labelledby="post-list-heading">
+    <div class="border-b border-gray-200 px-4 pb-3 pt-4">
+        <div class="mb-3 flex items-baseline justify-between gap-3">
+            <h1 th:if="${main}" id="post-list-heading" data-list-heading class="min-w-0 truncate font-serif text-xl font-bold text-gray-900"
+                th:text="${listCategory != null} ? ${listCategory.name} : (${selectedCategory != null} ? #{post.list.unknown.category} : #{post.list.heading})">All Posts</h1>
+            <h2 th:unless="${main}" id="post-list-heading" data-list-heading class="min-w-0 truncate font-serif text-xl font-bold text-gray-900"
+                th:text="${listCategory != null} ? ${listCategory.name} : (${selectedCategory != null} ? #{post.list.unknown.category} : #{post.list.heading})">All Posts</h2>
+            <p data-list-count class="flex-none text-xs font-medium text-gray-500">
+                <span th:text="${#lists.size(posts)}">0</span>
+                <span th:if="${#lists.size(posts) == 1}" th:text="#{post.count.singular}">post</span>
+                <span th:if="${#lists.size(posts) != 1}" th:text="#{post.count.plural}">posts</span>
+            </p>
+        </div>
+
+        <form method="get" action="/posts" data-search-form class="relative">
+            <input type="hidden" name="category" th:if="${selectedCategory != null}" th:value="${selectedCategory}">
+            <i class="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400"></i>
+            <input type="text" name="search" th:placeholder="#{post.search.placeholder}" th:attr="aria-label=#{post.search.submit}"
+                th:value="${search}" autocomplete="off"
+                class="block w-full text-ellipsis rounded-md border border-gray-300 py-2 pl-9 pr-20 text-sm placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <a th:href="@{${listFilter.clearSearchUrl()}}" data-action="clear-search" th:if="${search != null && search != ''}"
+                th:title="#{post.search.clear}" th:attr="aria-label=#{post.search.clear}"
+                class="absolute right-11 top-1/2 -translate-y-1/2 rounded px-1.5 py-1 text-gray-500 hover:text-gray-700">
+                <i class="fas fa-times"></i>
+            </a>
+            <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-blue-700" th:title="#{post.search.submit}" th:attr="aria-label=#{post.search.submit}">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+
+        <div th:if="${search != null && search != ''}" class="mt-2 break-words text-xs text-gray-500">
+            <span th:if="${#lists.size(posts) > 0}">
+                <span th:text="#{post.search.found}">Found</span>
+                <strong class="font-semibold text-gray-700" th:text="${#lists.size(posts)}">0</strong>
+                <span th:text="#{post.search.results.for}">result(s) for</span>
+                &ldquo;<strong class="font-semibold text-gray-700" th:text="${search}"></strong>&rdquo;
+            </span>
+            <span th:if="${#lists.isEmpty(posts)}">
+                <span th:text="#{post.search.no.results}">No results found for</span>
+                &ldquo;<strong class="font-semibold text-gray-700" th:text="${search}"></strong>&rdquo;
+            </span>
+        </div>
+    </div>
+
+    <div data-list-scroll th:attr="data-scroll-key=${listFilter.listUrl()}">
+        <div data-empty="none" th:if="${#lists.isEmpty(posts) && (search == null || search == '') && selectedCategory == null}" class="px-6 py-12 text-center">
+            <i class="fas fa-feather-alt mb-4 text-4xl text-gray-300"></i>
+            <p class="mb-2 font-serif text-lg font-semibold text-gray-600" th:text="#{post.empty.title}">No posts yet</p>
+            <p class="mb-6 text-sm text-gray-500" th:text="#{post.empty.message}">Start writing your first post to begin your journey.</p>
+            <a th:href="@{${listFilter.addUrl()}}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700">
+                <i class="fas fa-plus"></i><span th:text="#{post.empty.cta}">Create Your First Post</span>
+            </a>
+        </div>
+
+        <div data-empty="no-matches" th:if="${#lists.isEmpty(posts) && ((search != null && search != '') || selectedCategory != null)}" class="px-6 py-12 text-center">
+            <i class="fas fa-search mb-4 text-4xl text-gray-300"></i>
+            <p class="mb-2 font-serif text-lg font-semibold text-gray-600" th:text="#{post.no.matches.title}">No matches found</p>
+            <p class="text-sm text-gray-500">
+                <span th:text="#{post.no.matches.message}">Try adjusting your search terms or</span>
+                <a href="/posts" data-action="view-all" class="font-medium text-blue-600 hover:text-blue-700" th:text="#{post.no.matches.view.all}">view all posts</a>.
+            </p>
+        </div>
+
+        <ul th:if="${!#lists.isEmpty(posts)}">
+            <li th:each="row : ${posts}"><a th:href="@{${listFilter.postUrl(row.id)}}"
+                th:attr="data-post-row=${row.id},aria-current=${row.id == openPostId} ? 'true' : null"
+                class="block min-h-[4.5rem] border-b border-l-4 border-b-gray-200 px-4 py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
+                th:classappend="${row.id == openPostId} ? 'border-l-blue-600 bg-blue-50' : 'border-l-transparent hover:bg-gray-50'">
+                <span data-row-title class="block truncate text-sm font-semibold text-gray-900" th:text="${row.subject}">Post Title</span>
+                <span class="block text-xs text-gray-600" th:text="${@localizedDateFormatter.formatIsoDate(row.date, #locale)}">Date</span>
+                <span data-row-preview th:if="${!#strings.isEmpty(row.preview)}" class="mt-1 line-clamp-2 break-words text-sm text-gray-600" th:text="${row.preview}"></span>
+                <span th:if="${!#sets.isEmpty(row.categories)}" class="mt-1.5 flex flex-wrap gap-1">
+                    <span class="max-w-full truncate rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700" th:each="category : ${row.categories}" th:text="${category.name}">Category</span>
+                </span>
+            </a></li>
+        </ul>
+    </div>
+</section>
+</body>
+</html>

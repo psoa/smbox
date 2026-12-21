@@ -112,8 +112,8 @@ class ListFilterOverHttpIT {
         assertEquals(term, HtmlLinks.searchBoxValue(list));
         assertEquals(results, HtmlLinks.rows(list));
 
-        // card Edit -> Update (the form body is sent the way a browser sends it)
-        String form = page(HtmlLinks.action(row(original, post), "edit"));
+        // row -> post -> Edit -> Update (the form body is sent the way a browser sends it)
+        String form = page(HtmlLinks.action(page(HtmlLinks.rowHref(original, post.getId())), "edit"));
         assertEquals(term, HtmlLinks.hiddenValue(form, "search"));
         HttpResponse<String> updated = send(HttpRequest.newBuilder(uri("/edit"))
             .header("Content-Type", "application/x-www-form-urlencoded")
@@ -188,12 +188,5 @@ class ListFilterOverHttpIT {
             body.append(pairs[i]).append('=').append(URLEncoder.encode(pairs[i + 1], StandardCharsets.UTF_8));
         }
         return body.toString();
-    }
-
-    // From the row link of a post to the end of its card.
-    private static String row(String html, Post post) {
-        int at = html.indexOf("data-post-row=\"" + post.getId() + "\"");
-        assertTrue(at >= 0, "no row for " + post.getSubject());
-        return html.substring(html.lastIndexOf('<', at), html.indexOf("</article>", at));
     }
 }

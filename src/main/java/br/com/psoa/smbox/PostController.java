@@ -50,23 +50,33 @@ public class PostController {
     }    
 
     @GetMapping("/posts")
-    public String getAllPosts(Model model, @RequestParam(required = false) String search,
-            @RequestParam(required = false) String category) {
-        // An invalid category (not a positive whole number) is ignored instead of failing with a 400.
-        Long categoryId = ListFilter.of(search, category).category();
+    public String getAllPosts(Model model) {
+        fillList(model, null);
+        return "list";
+    }
+
+    // The post list and what it shows about itself. Every handler that renders a page with the list
+    // calls this. Not a @ModelAttribute: that would also run before saves, deletes and redirects.
+    private void fillList(Model model, Long openPostId) {
+        ListFilter filter = (ListFilter) model.getAttribute("listFilter");
+        Long categoryId = filter.category();
         List<PostListItem> posts = postRepository.findAll(Sort.by("date").descending()).stream()
-            .filter(post -> postTextService.matches(post, search))
+            .filter(post -> postTextService.matches(post, filter.search()))
             .filter(post -> categoryId == null ||
                 post.getCategories().stream().anyMatch(c -> c.getId().equals(categoryId))
             )
             .map(post -> new PostListItem(post, postTextService.preview(post)))
             .toList();
         model.addAttribute("posts", posts);
-        model.addAttribute("search", search != null ? search : "");
+        model.addAttribute("search", filter.search() != null ? filter.search() : "");
         model.addAttribute("selectedCategory", categoryId);
-        return "list";
+        model.addAttribute("listCategory",
+            categoryId != null ? categoryRepository.findById(categoryId).orElse(null) : null);
+        model.addAttribute("openPostId", openPostId);
+        model.addAttribute("openPostListed",
+            openPostId != null && posts.stream().anyMatch(item -> openPostId.equals(item.getId())));
     }
-  
+
     @GetMapping("/{id:\\d+}")
     public String showPost(@PathVariable("id") Long id, Model model) {
         Post post = postRepository.findById(id)

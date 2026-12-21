@@ -134,7 +134,7 @@ class LanguageSwitchLinksIT {
         assertEquals(search ? f.word() : "", HtmlLinks.searchBoxValue(portuguese));
         assertEquals(search, portuguese.matches("(?s).*Encontrado\\(s\\)\\s*</span>\\s*<strong[^>]*>1</strong>.*"),
             "result count line");
-        assertEquals(category, portuguese.contains("Filtrando por categoria"));
+        assertEquals(category ? f.category().getName() : "Todos os Posts", HtmlLinks.listHeading(portuguese));
         assertEquals(category ? List.of(f.category().getId().toString()) : List.of(),
             HtmlLinks.currentFolders(portuguese), "highlight");
         // The new page's own links drop the old lang.
