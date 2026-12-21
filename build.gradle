@@ -208,7 +208,9 @@ def springBootLauncherMainClass = 'org.springframework.boot.loader.launch.JarLau
 // image instead, which bypasses jlink entirely.
 def jpackageJdkHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
 
-tasks.register('prepareJpackageInput', Copy) {
+// Sync, not Copy: the input folder must hold only the current jar. With Copy, the jar of an earlier
+// version stayed there and jpackage shipped both.
+tasks.register('prepareJpackageInput', Sync) {
 	dependsOn 'bootJar'
 	from bootJar.archiveFile
 	into layout.buildDirectory.dir('jpackage-input')
