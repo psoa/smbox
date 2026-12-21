@@ -87,7 +87,7 @@ posts, with as little typing as possible to start a new one.
 - The default title ("Brainstorm dd/MM/yyyy") is not translated and always uses the day/month/year order.
 - Posts with the same date have no defined secondary order.
 - The order of category chips on a post is not defined: the same post was seen as "Work, Ideas" on one page load and "Ideas, Work" on the next. `Post.categories` is a `HashSet`, and nothing sorts it.
-- Every post page renders the whole list again, so opening a post gets slower as the number of posts grows (about 0.4 s with 600 posts on the development machine).
+- Every post page renders the whole list again, so opening a post gets slower as the number of posts grows (about 0.2 s with 600 posts on the development machine).
 - The edit form ticks current categories by comparing the actual objects loaded in the same request (there is no value equality on categories). It works today but is fragile.
 
 ## Planned change: rich text content and spell checking (confirmed)

@@ -28,9 +28,14 @@ JavaFX `WebView` on Linux and Windows.
    use Ctrl on both Linux and Windows. Installers are built on their own OS.
 9. **Tests don't start the JavaFX window.** Test the web layer with MockMvc, and the page scripts
    with the frontend tests (`./gradlew testEditorJs`).
+10. **Fonts are WOFF or TTF, static, one file per weight.** The WebView rejects WOFF2, draws every weight
+    of a variable font as regular, and does not slant a font, so italics need their own files too. Use
+    unmodified upstream files (the OFL reserves font names) and commit their licence next to them.
+    Current sources: `@fontsource/inter` 5.3.2, `@fontsource/merriweather` 5.3.1 (latin and latin-ext,
+    listed in `static/css/fonts.css`) and `@fortawesome/fontawesome-free` 6.0.0.
 
 ## How it is checked
 
 - Claude Code hook `.claude/hooks/protect-generated.sh` blocks hand edits to generated files.
-- `NavigationPolicyTest`, `DesktopControllerIT`, frontend tests.
+- `NavigationPolicyTest`, `DesktopControllerIT`, `WebViewFontsTest`, frontend tests.
 - Review: look for CDN URLs, native dialogs, Java-only Tailwind classes, hand-edited bundles.

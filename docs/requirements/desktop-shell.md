@@ -93,7 +93,7 @@ All app files live under `~/smbox/`:
 - Startup failures (e.g. database errors) leave no on-screen message, only the log.
 - The internal server has no authentication. Any local process (or a web page that guesses the port) can call it, including the REST API and the GET-based delete links.
 - No JavaScript dialog handlers (`confirm`/`alert`/`prompt`) are registered on the WebView, so pages must not use them. Confirmations, including Delete, use the in-page dialog (`dialog.js`).
-- **Icons and app fonts may not load in the desktop window (cause not proven).** Seen on the Linux development machine with JavaFX 25.0.4 in December 2026: the WebView reported a load error for the bundled Font Awesome files and never loaded Inter or Merriweather. Some icons came from a Font Awesome installed on the system, others showed as boxes or wrong characters (the logo, several editor toolbar buttons), and text used a system serif font. Only `.woff2` font files are bundled, so a missing WOFF2 decoder in the WebView is likely, but untested. Windows and other Linux machines have not been checked.
+- ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the JavaFX 25 WebView rejects WOFF2 fonts and draws every weight of a variable font as regular. Font Awesome now also ships as TTF, and Inter and Merriweather as one static WOFF per weight (checked on Linux; Windows not checked). See rule 10 in [desktop-webview.md](../policies/desktop-webview.md).
 - Clicking an external link today would navigate the app window itself away from Smbox, with no back button.
 - The WebView keeps cookies in memory only, so the language choice probably resets on restart (see [internationalization.md](internationalization.md)).
 

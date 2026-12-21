@@ -43,7 +43,7 @@ These are the most user-visible findings from the review. Details are in the lin
 3. **Maximised window loses its normal size** ([desktop-shell.md](desktop-shell.md)).
 4. **Deleting a category used by posts** is not handled explicitly ([categories.md](categories.md)).
 5. **REST paths collide with HTML pages** ([rest-api.md](rest-api.md)). `/categories` is shared. `/api` is not affected.
-6. **Icons and app fonts may not load in the desktop window** ([desktop-shell.md](desktop-shell.md)). Seen on one Linux machine; the cause is not proven.
+6. ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the WebView cannot load WOFF2, so the fonts ship as TTF and static WOFF ([desktop-shell.md](desktop-shell.md)).
 7. **The order of category chips on a post is not defined** ([posts.md](posts.md)).
 
 ## Test coverage today
