@@ -114,7 +114,7 @@ class LangSwitchGuardIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/js/lang-guard.js", "/js/dialog.js", "/js/editor-page.js"})
+    @ValueSource(strings = {"/js/lang-guard.js", "/js/dialog.js", "/js/editor-page.js", "/js/panes.js"})
     void scriptsAreServedWithoutNativeDialogs(String url) throws Exception {
         String script = page(url);
         assertFalse(script.contains("alert(") || script.contains("confirm(") || script.contains("prompt("), url);

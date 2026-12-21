@@ -527,3 +527,8 @@ that differ slightly:
   opens as usual, with no highlighted row and no line.
 - **Step 8:** list rows have more padding on the right (`pr-6`). The WebView draws its scroll bar over the content
   without taking its width into account, so text ran under it.
+- **Step 9:** restoring the position right after the rows is not "before the first paint" for a long list. The
+  WebView paints while it parses: with 600 posts, 39 of 48 clicks showed the top of the list for about 0.15 s.
+  `panes.js` therefore also has `hold()` (`SmboxPanes.holdList()`, called before the first row), which gives the
+  list the height it needs and scrolls it, and `restore()` removes that height again. After this, 0 of 48
+  clicks did. Holding back the whole page instead was tried and rejected: the window went blank on 2 of 3 clicks.

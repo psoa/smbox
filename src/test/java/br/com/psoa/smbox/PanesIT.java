@@ -192,6 +192,20 @@ class PanesIT {
     }
 
     @Test
+    void theListPositionIsSetWhileThePageIsParsed() throws Exception {
+        seed();
+        String query = "?search=First&category=" + work.getId();
+        for (String url : postPages()) {
+            String html = page(url + query);
+            // Not deferred, and called right before and right after the rows.
+            assertInOrder(html, "<script src=\"/js/panes.js\"></script>", "data-list-scroll",
+                "<script>SmboxPanes.holdList();</script>", "data-post-row", "</ul>",
+                "<script>SmboxPanes.restoreList();</script>", "data-pane=\"reading\"");
+            assertEquals("/posts" + query, HtmlLinks.href(html, "data-scroll-key=\"([^\"]*)\""), "one key per filter");
+        }
+    }
+
+    @Test
     void theListPageAsksToSelectAPost() throws Exception {
         seed();
         String reading = HtmlLinks.pane(page("/posts"), "reading");

@@ -7,6 +7,8 @@
     <link th:href="@{/vendor/fontawesome/css/all.min.css}" rel="stylesheet">
     <link th:href="@{/css/fonts.css}" rel="stylesheet">
     <link th:href="@{/css/app.css}" rel="stylesheet">
+    <!-- Not deferred: post-list.html calls it while the page is being parsed. -->
+    <script th:src="@{/js/panes.js}"></script>
     <script th:src="@{/js/smbox-shell.js}" defer></script>
     <script th:src="@{/js/dialog.js}" defer></script>
     <script th:src="@{/js/lang-guard.js}" defer></script>
