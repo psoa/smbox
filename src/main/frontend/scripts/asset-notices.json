@@ -1,0 +1,26 @@
+[
+    {
+        "name": "Inter",
+        "version": "@fontsource/inter 5.3.2",
+        "license": "OFL-1.1",
+        "homepage": "https://github.com/rsms/inter",
+        "files": "static/fonts/inter-*.woff",
+        "licenseFile": "../../resources/static/fonts/LICENSE-inter.txt"
+    },
+    {
+        "name": "Merriweather",
+        "version": "@fontsource/merriweather 5.3.1",
+        "license": "OFL-1.1",
+        "homepage": "https://github.com/EbenSorkin/Merriweather4",
+        "files": "static/fonts/merriweather-*.woff",
+        "licenseFile": "../../resources/static/fonts/LICENSE-merriweather.txt"
+    },
+    {
+        "name": "Font Awesome Free",
+        "version": "@fortawesome/fontawesome-free 6.0.0",
+        "license": "CC-BY-4.0 (icons), OFL-1.1 (fonts), MIT (code)",
+        "homepage": "https://fontawesome.com",
+        "files": "static/vendor/fontawesome/",
+        "licenseFile": "../../resources/static/vendor/fontawesome/LICENSE.txt"
+    }
+]

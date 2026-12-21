@@ -7,7 +7,8 @@ JavaFX `WebView` on Linux and Windows.
 
 1. **Offline only.** No CDN, web font service or remote script at runtime. Every asset is
    self-hosted under `src/main/resources/static/`. New npm packages are bundled by `buildEditorJs`, and
-   their licences go to `THIRD-PARTY-NOTICES.txt`.
+   their licences go to `THIRD-PARTY-NOTICES.txt`. Fonts and icons under `static/` go there too, through
+   `src/main/frontend/scripts/asset-notices.json`.
 2. **No native JS dialogs.** The WebView has no handlers for `alert`, `confirm` or `prompt`, so they do
    nothing or block. Use the in-page `role="dialog"` fragment and `static/js/dialog.js`.
 3. **Links to the web open in the system browser** through `POST /desktop/open-link` →
@@ -32,12 +33,12 @@ JavaFX `WebView` on Linux and Windows.
    with the frontend tests (`./gradlew testEditorJs`).
 10. **Fonts are WOFF or TTF, static, one file per weight.** The WebView rejects WOFF2, draws every weight
     of a variable font as regular, and does not slant a font, so italics need their own files too. Use
-    unmodified upstream files (the OFL reserves font names) and commit their licence next to them.
-    Current sources: `@fontsource/inter` 5.3.2, `@fontsource/merriweather` 5.3.1 (latin and latin-ext,
+    unmodified upstream files (the OFL reserves font names), commit their licence next to them as
+    `LICENSE*.txt`, and list them in `asset-notices.json` (then `./gradlew buildEditorJs`). Current sources: `@fontsource/inter` 5.3.2, `@fontsource/merriweather` 5.3.1 (latin and latin-ext,
     listed in `static/css/fonts.css`) and `@fortawesome/fontawesome-free` 6.0.0.
 
 ## How it is checked
 
 - Claude Code hook `.claude/hooks/protect-generated.sh` blocks hand edits to generated files.
-- `NavigationPolicyTest`, `DesktopControllerIT`, `WebViewFontsTest`, frontend tests.
+- `NavigationPolicyTest`, `DesktopControllerIT`, `WebViewFontsTest`, `ThirdPartyNoticesTest`, frontend tests.
 - Review: look for CDN URLs, native dialogs, Java-only Tailwind classes, hand-edited bundles.

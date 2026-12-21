@@ -139,6 +139,10 @@ tasks.register('buildEditorJs', com.github.gradle.node.npm.task.NpmTask) {
 	inputs.dir("${frontendDir}/src")
 	inputs.dir("${frontendDir}/scripts")
 	inputs.files("${frontendDir}/package.json", "${frontendDir}/package-lock.json")
+	// Licence texts copied into THIRD-PARTY-NOTICES.txt (see scripts/asset-notices.json).
+	inputs.files('src/main/resources/static/fonts/LICENSE-inter.txt',
+		'src/main/resources/static/fonts/LICENSE-merriweather.txt',
+		'src/main/resources/static/vendor/fontawesome/LICENSE.txt')
 	outputs.file('src/main/resources/static/js/editor.bundle.js')
 	outputs.file('src/main/resources/THIRD-PARTY-NOTICES.txt')
 }
