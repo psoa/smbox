@@ -136,13 +136,14 @@ These apply equally to the title and the content.
 
 ### Switching language while editing
 
-- Given the new-post or edit-post form has **unsaved changes** in the title or content, when the user picks a different language (EN/PT switcher), then an in-page warning (localised, in the current language) explains that unsaved changes will be lost and offers "Stay" and "Switch anyway".
+- Given the new-post or edit-post form has **unsaved changes**, when the user picks a different language (EN/PT switcher), then an in-page warning (localised, in the current language) explains that unsaved changes will be lost and offers "Stay" and "Switch anyway".
 - Given the warning, when the user picks "Stay", then nothing changes: same page, same language, edits intact.
 - Given the warning, when the user picks "Switch anyway", then the language switches as it does today and the unsaved changes are discarded.
-- Given the title and content have no unsaved changes (form just opened, or nothing typed since), when the user picks a different language, then it switches straight away with no warning.
+- Given there are no unsaved changes (form just opened, or changes undone), when the user picks a different language, then it switches straight away with no warning.
 - Given the user clicks the language that is already active while editing, then the page stays as it is: no navigation, no warning, nothing lost.
 - The warning is an in-page dialog. It must not use the browser's native `confirm()`/`alert()` dialogs.
-- Only changes to the title or content trigger the warning, as specified by the user. Changing only the date or categories does not.
+- Changes to the title, content, date or categories trigger the warning. *(Until feature [email-layout](../features/email-layout/spec.md) only the title and content did.)*
+- Other links in the app and the search ask with their own dialog, "Discard unsaved changes?" (see [posts.md](posts.md)).
 
 ### Platform and packaging
 
@@ -159,7 +160,7 @@ These apply equally to the title and the content.
 - Merged table cells, cell colours, table sorting or formulas.
 - Ticking checklist items directly from the post page (without editing).
 - Keeping an unsaved draft across a language switch (the user is warned instead).
-- Warning on other ways of leaving the form (sidebar links, Cancel, closing the window), or about changes to the date or categories alone. Only a language switch with title/content changes is covered.
+- Warning when the window is closed with unsaved changes. Cancel never asks either.
 - Per-post or per-paragraph language. A post written in both languages is checked in the app language only.
 - Languages other than English and Portuguese.
 - Bulk conversion of existing posts.
@@ -191,4 +192,4 @@ No open questions for the user. Possible future follow-ups, deliberately out of 
 
 - Ticking checklist items straight from the post page.
 - Viewing or removing words from the personal word lists.
-- Warning about unsaved changes on other ways of leaving the form, or about date/category-only changes.
+- ~~Warning about unsaved changes on other ways of leaving the form, or about date/category-only changes.~~ Done in feature [email-layout](../features/email-layout/spec.md), except for closing the window.

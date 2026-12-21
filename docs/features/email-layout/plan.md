@@ -532,3 +532,9 @@ that differ slightly:
   `panes.js` therefore also has `hold()` (`SmboxPanes.holdList()`, called before the first row), which gives the
   list the height it needs and scrolls it, and `restore()` removes that height again. After this, 0 of 48
   clicks did. Holding back the whole page instead was tried and rejected: the window went blank on 2 of 3 clicks.
+- **Step 9, tests:** `PanesIT` checks that the position is set while the page is parsed
+  (`theListPositionIsSetWhileThePageIsParsed`), and `panes.test.js` has two more cases for `hold()`.
+- **Step 11:** `rest-api.md` also had two "unverified" notes that turned out wrong (`GET` and `POST /api` do reach
+  the REST API), so they were corrected. Two known issues were added to the baseline: fonts and icons
+  that may not load in the WebView (cause not proven), and the undefined order of category chips.
+  The `event.key` line was **not** added to "Things agents get wrong": the user has not answered.
