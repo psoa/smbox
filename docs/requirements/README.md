@@ -45,6 +45,7 @@ These are the most user-visible findings from the review. Details are in the lin
 5. **REST paths collide with HTML pages** ([rest-api.md](rest-api.md)). `/categories` is shared. `/api` is not affected.
 6. ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the WebView cannot load WOFF2, so the fonts ship as TTF and static WOFF ([desktop-shell.md](desktop-shell.md)).
 7. ~~**The order of category chips on a post is not defined**~~ Resolved: chips follow the order of the folder pane, by category id ([posts.md](posts.md)).
+8. ~~**A plain click on a link in the editor asked the site twice**~~ Resolved: the click script opens it and the WebView no longer starts loading it ([desktop-shell.md](desktop-shell.md)).
 
 ## Test coverage today
 

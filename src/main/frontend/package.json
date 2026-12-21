@@ -6,7 +6,7 @@
   "scripts": {
     "build": "npm run bundle && npm run notices",
     "bundle": "esbuild src/editor/index.js --bundle --minify --format=iife --global-name=SmboxEditor --target=es2020 --charset=utf8 --legal-comments=none --metafile=build/meta.json --outfile=../resources/static/js/editor.bundle.js",
-    "notices": "node scripts/third-party-notices.mjs build/meta.json scripts/java-notices.txt ../resources/THIRD-PARTY-NOTICES.txt",
+    "notices": "node scripts/third-party-notices.mjs build/meta.json scripts/asset-notices.json scripts/java-notices.txt ../resources/THIRD-PARTY-NOTICES.txt",
     "test": "node --test --test-reporter=spec \"test/**/*.test.js\""
   },
   "dependencies": {

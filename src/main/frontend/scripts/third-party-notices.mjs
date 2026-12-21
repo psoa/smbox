@@ -1,13 +1,15 @@
 // Writes THIRD-PARTY-NOTICES.txt from esbuild's metafile, so it lists exactly the npm packages
 // that ended up in editor.bundle.js (the bundle is built with --legal-comments=none), with each
-// package's licence text, followed by the hand-maintained Java section.
-// Usage: node scripts/third-party-notices.mjs <meta.json> <java-notices.txt> <output>
+// package's licence text, followed by the fonts and icons under static/ (listed by hand in
+// asset-notices.json, with the licence files committed next to them) and the hand-maintained
+// Java section.
+// Usage: node scripts/third-party-notices.mjs <meta.json> <asset-notices.json> <java-notices.txt> <output>
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
-const [metafile, javaNotices, output] = process.argv.slice(2);
-if (!metafile || !javaNotices || !output) {
-    console.error('usage: third-party-notices.mjs <meta.json> <java-notices.txt> <output>');
+const [metafile, assetNotices, javaNotices, output] = process.argv.slice(2);
+if (!metafile || !assetNotices || !javaNotices || !output) {
+    console.error('usage: third-party-notices.mjs <meta.json> <asset-notices.json> <java-notices.txt> <output>');
     process.exit(2);
 }
 
@@ -67,7 +69,24 @@ for (const p of packages) {
     }
     out.push('', p.text ?? `No licence file is shipped with this package; its package.json declares ${p.license}.`, '');
 }
+
+// Paths in asset-notices.json are relative to that file. A missing licence file fails the build.
+const assets = JSON.parse(readFileSync(assetNotices, 'utf8')).map((a) => ({
+    ...a,
+    text: readFileSync(join(dirname(assetNotices), a.licenseFile), 'utf8').trim(),
+}));
+out.push(
+    RULE,
+    'Fonts and icons served from src/main/resources/static',
+    RULE,
+    '',
+    ...assets.map((a) => `${a.name}, ${a.version} (${a.license})`),
+    '',
+);
+for (const a of assets) {
+    out.push(LINE, `${a.name}, ${a.version}`, `License: ${a.license}`, a.homepage, `Files: ${a.files}`, '', a.text, '');
+}
 out.push(readFileSync(javaNotices, 'utf8').trimEnd(), '');
 
 writeFileSync(output, out.join('\n'));
-console.log(`Wrote ${output}: ${packages.length} npm packages`);
+console.log(`Wrote ${output}: ${packages.length} npm packages, ${assets.length} font and icon sets`);

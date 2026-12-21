@@ -72,7 +72,7 @@ All app files live under `~/smbox/`:
 - `jpackageWindows` produces an `.msi` with a Start-menu entry, a desktop shortcut and a choice of install folder. It must be run on Windows.
 - Both installers bundle the Java runtime used for the build. The user does not need Java installed.
 - `exportJar` copies the runnable jar to `~/app/smbox/smbox.jar`, or to `-PexportDir=<path>`.
-- The installed app version is 0.0.1 (from the project version, without `-SNAPSHOT`).
+- The installed app version is 0.1.0 (from the project version, without `-SNAPSHOT`). It was 0.0.1 until December 2026.
 
 ## Out of scope
 
@@ -94,7 +94,7 @@ All app files live under `~/smbox/`:
 - The internal server has no authentication. Any local process (or a web page that guesses the port) can call it, including the REST API and the GET-based delete links.
 - No JavaScript dialog handlers (`confirm`/`alert`/`prompt`) are registered on the WebView, so pages must not use them. Confirmations, including Delete, use the in-page dialog (`dialog.js`).
 - ~~**Icons and app fonts may not load in the desktop window**~~ Resolved: the JavaFX 25 WebView rejects WOFF2 fonts and draws every weight of a variable font as regular. Font Awesome now also ships as TTF, and Inter and Merriweather as one static WOFF per weight (checked on Linux; Windows not checked). See rule 10 in [desktop-webview.md](../policies/desktop-webview.md).
-- **A plain click on a link in the editor also sends one request from the app itself.** The navigation guard cancels the load and opens the system browser, but the WebView has usually asked the site by then, so the site is asked twice. The page is never shown in Smbox. Links in the post view, Ctrl+click and "open" are not affected.
+- ~~**A plain click on a link in the editor also sends one request from the app itself.**~~ Resolved: the click script handles every external link, in the editor too, and prevents the WebView from loading it, so the site is asked once, by the browser.
 - The WebView keeps cookies in memory only, so the language choice probably resets on restart (see [internationalization.md](internationalization.md)).
 
 ## Planned changes from rich text editing (confirmed)
