@@ -16,12 +16,13 @@ dates) in either language. Post and category content is whatever the user typed 
 ## Acceptance criteria
 
 - Given no language has been chosen, then the interface is in English, whatever the operating system or browser language.
-- Given any page, then the sidebar footer shows a globe icon with "EN | PT", and the active language is highlighted.
+- Given any page, then the bottom of the folder pane (or of "Menu" in a narrow window) shows a globe icon with "EN | PT", with the tagline below it, and the active language is highlighted.
 - Given the user clicks "PT" (or "EN"), then the **current page** is shown again in that language, with the same post list filter (search and/or category) when there is one (feature [keep-list-filter](../features/keep-list-filter/spec.md)). This holds for every page shown by a GET request: the post list, a post, the edit and new-post forms, and the category list, page and forms. The links carry only `search`, `category` and the new `lang`, never an old `lang` or any other parameter.
-- Given a form re-rendered after a rejected Update, then switching language loads that post's edit form (`/edit/{id}`, with the filter) in the new language; after a rejected Publish it loads the empty new-post form. The rejected input is lost, as the "Switch language?" warning says. Any other page reached by a POST switches to the post list.
+- Given a form with unsaved changes (title, content, date or categories, or a category's name or description), when the user picks the other language, then the "Switch language?" dialog asks first. The language already active does nothing.
+- Given a form re-rendered after a rejected Update, then switching language loads that post's edit form (`/edit/{id}`, with the filter) in the new language; after a rejected Publish it loads the empty new-post form, with the filter. The rejected input is lost, as the "Switch language?" warning says. Any other page reached by a POST switches to the post list.
 - Given the user clicks "PT" (or "EN"), then the choice is stored in `~/smbox/settings.properties` by `FileLocaleResolver` (through `AppSettings`), so it is used for later pages and survives an app restart.
 - Given any page URL with `?lang=pt` or `?lang=en`, then that page is shown in that language and the choice is remembered in the same way. Any other `?lang=` value is ignored (the current language stays).
-- Given Portuguese is active, then all labels, buttons, placeholders, empty states, counts, page titles, confirmation dialogs and the footer tagline come from the Portuguese message file (e.g. "Todos os Posts", "Escrever", "Excluir", "Um lugar para seus pensamentos").
+- Given Portuguese is active, then all labels, buttons, tooltips, placeholders, empty states, counts, page titles, confirmation dialogs and the tagline come from the Portuguese message file (e.g. "Todos os Posts", "Escrever", "Excluir", "Um lugar para seus pensamentos").
 - Given a post date of 2024-03-15, then it is displayed as "March 15, 2024" in English and "15 de março de 2024" in Portuguese (Java's long date style for the language).
 - Every interface text in the templates is a message key that exists in both `messages.properties` (English) and `messages_pt.properties` (Portuguese). The two files currently have the same set of keys.
 - "PT" means **Brazilian Portuguese (pt-BR)**, confirmed by the user. The existing Portuguese texts use Brazilian wording (e.g. "Excluir", "Salvar").
@@ -35,7 +36,6 @@ dates) in either language. Post and category content is whatever the user typed 
 ## Known issues / gaps
 
 - Texts not translated:
-  - "Clear search" and "Search" button tooltips on the post list.
   - The default post title "Brainstorm dd/MM/yyyy".
   - The page title fallback "Smbox - Brainstorm".
   - The window title "Smbox".

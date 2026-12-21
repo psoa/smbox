@@ -75,8 +75,11 @@ class LangSwitchGuardIT {
     }
 
     @ParameterizedTest
-    @CsvSource({"/posts, en", "/posts, pt", "/add, en", "/add, pt"})
-    void everyPageCarriesTheSwitcherAndTheLanguageDialog(String url, String lang) throws Exception {
+    @CsvSource({"/posts, en", "/posts, pt", "/add, en", "/add, pt", "/{post}, en", "/edit/{post}, pt",
+        "/categories, en", "/categories/add, pt", "/categories/{category}, en", "/categories/edit/{category}, pt"})
+    void everyPageCarriesTheSwitcherAndBothDialogs(String path, String lang) throws Exception {
+        String url = path.replace("{post}", postRepository.save(new Post("2024-05-01", "Any", "text")).getId().toString())
+            .replace("{category}", categoryRepository.save(new Category("Any", "")).getId().toString());
         String html = page(url + "?lang=" + lang);
 
         assertFalse(html.contains("??"), "unresolved message key");
@@ -86,15 +89,21 @@ class LangSwitchGuardIT {
         assertTrue(html.contains("<script src=\"/js/dialog.js\" defer></script>"));
         assertTrue(html.contains("<script src=\"/js/lang-guard.js\" defer></script>"));
 
-        String dialog = element(html, "id=\"lang-switch-dialog\"");
+        Properties messages = messages(lang);
+        assertDialog(html, "lang-switch-dialog", messages,
+            "lang.switch.title", "lang.switch.body", "lang.switch.stay", "lang.switch.anyway");
+        assertDialog(html, "leave-dialog", messages, "leave.title", "leave.body", "leave.stay", "leave.discard");
+    }
+
+    private static void assertDialog(String html, String id, Properties messages, String... keys) {
+        String dialog = element(html, "id=\"" + id + "\"");
         assertTrue(dialog.contains("data-dialog hidden"), "rendered hidden");
         assertTrue(dialog.contains("role=\"dialog\"") && dialog.contains("aria-modal=\"true\""));
-        assertTrue(dialog.contains("aria-labelledby=\"lang-switch-dialog-title\""));
-        assertTrue(dialog.contains("aria-describedby=\"lang-switch-dialog-body\""));
-        Properties messages = messages(lang);
+        assertTrue(dialog.contains("aria-labelledby=\"" + id + "-title\""));
+        assertTrue(dialog.contains("aria-describedby=\"" + id + "-body\""));
         String text = HtmlUtils.htmlUnescape(dialog);
-        for (String key : new String[] {"lang.switch.title", "lang.switch.body", "lang.switch.stay", "lang.switch.anyway"}) {
-            assertTrue(text.contains(messages.getProperty(key)), key + " (" + lang + ")");
+        for (String key : keys) {
+            assertTrue(text.contains(messages.getProperty(key)), key);
         }
     }
 
@@ -114,7 +123,7 @@ class LangSwitchGuardIT {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/js/lang-guard.js", "/js/dialog.js", "/js/editor-page.js"})
+    @ValueSource(strings = {"/js/lang-guard.js", "/js/dialog.js", "/js/editor-page.js", "/js/panes.js"})
     void scriptsAreServedWithoutNativeDialogs(String url) throws Exception {
         String script = page(url);
         assertFalse(script.contains("alert(") || script.contains("confirm(") || script.contains("prompt("), url);

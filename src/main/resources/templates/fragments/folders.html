@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+    "All posts", the categories as folders, and the language switch. layout.html renders it twice (folder
+    pane and top bar menu), so nothing here may have an id. Category pages have no listFilter, so
+    no folder is highlighted there.
+-->
+<nav th:fragment="folders" th:attr="aria-label=#{nav.categories}" class="flex min-h-0 flex-1 flex-col">
+    <ul class="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 py-1 text-sm">
+        <li>
+            <a th:href="@{/posts}" data-folder="all" th:attr="aria-current=${listFilter != null and listFilter.category == null} ? 'true' : null"
+               class="flex items-center gap-2 rounded-md px-2 py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
+               th:classappend="${listFilter != null and listFilter.category == null} ? 'bg-blue-100 font-medium text-blue-800' : 'text-gray-700 hover:bg-gray-200 hover:text-gray-900'">
+                <i class="fas fa-inbox w-4 flex-none text-center text-xs"></i><span class="truncate" th:text="#{nav.all.posts}">All posts</span>
+            </a>
+        </li>
+        <li th:each="category : ${sidebarCategories}">
+            <a th:href="@{/posts(category=${category.id})}"
+               th:attr="data-folder=${category.id},aria-current=${listFilter?.category == category.id} ? 'true' : null"
+               class="flex items-center gap-2 rounded-md px-2 py-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
+               th:classappend="${listFilter?.category == category.id} ? 'bg-blue-100 font-medium text-blue-800' : 'text-gray-700 hover:bg-gray-200 hover:text-gray-900'">
+                <i class="fas fa-folder w-4 flex-none text-center text-xs"></i><span class="truncate" th:text="${category.name}">Category</span>
+            </a>
+        </li>
+        <li th:if="${#lists.isEmpty(sidebarCategories)}" class="px-2 py-1.5 text-gray-500" th:text="#{nav.no.categories}">No categories yet.</li>
+        <li>
+            <a th:href="@{/categories/add}" data-action="new-category" class="flex items-center gap-2 rounded-md px-2 py-1.5 text-gray-600 hover:bg-gray-200 hover:text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500">
+                <i class="fas fa-plus w-4 flex-none text-center text-xs"></i><span th:text="#{nav.add.category}">Add a new category</span>
+            </a>
+        </li>
+    </ul>
+    <div class="flex-none border-t border-gray-200 px-5 py-3 text-xs text-gray-500">
+        <div class="flex items-center gap-2">
+            <i class="fas fa-globe"></i>
+            <a th:href="@{${langLinks?.en ?: '/posts?lang=en'}}" data-lang-switch="en"
+               class="rounded px-1.5 py-0.5 transition hover:text-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+               th:classappend="${#locale.language == 'en'} ? 'font-semibold text-blue-700 bg-blue-50' : ''">EN</a>
+            <span class="text-gray-300">|</span>
+            <a th:href="@{${langLinks?.pt ?: '/posts?lang=pt'}}" data-lang-switch="pt"
+               class="rounded px-1.5 py-0.5 transition hover:text-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+               th:classappend="${#locale.language == 'pt'} ? 'font-semibold text-blue-700 bg-blue-50' : ''">PT</a>
+        </div>
+        <p class="mt-2" th:text="#{app.tagline}">A place for your thoughts</p>
+    </div>
+</nav>
+</body>
+</html>

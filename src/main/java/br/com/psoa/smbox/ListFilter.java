@@ -49,6 +49,15 @@ public record ListFilter(String search, Long category) {
         return url("/posts", null);
     }
 
+    public String addUrl() {
+        return url("/add", null);
+    }
+
+    /** The list without the search, keeping the category (the clear button of the search box). */
+    public String clearSearchUrl() {
+        return new ListFilter(null, category).listUrl();
+    }
+
     public String postUrl(Long id) {
         return id == null ? listUrl() : url("/" + id, null);
     }

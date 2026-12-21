@@ -11,7 +11,6 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.util.FileSystemUtils;
-import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -104,43 +103,45 @@ class ListFilterOverHttpIT {
         // The list as the search box submits it (form encoding: space -> '+').
         String original = page(typed);
         assertEquals(term, HtmlLinks.searchBoxValue(original));
-        List<String> results = cardTitles(original);
+        List<String> results = HtmlLinks.rows(original);
         assertEquals(2, results.size(), results.toString());
 
         // card -> post -> Back to posts
-        String back = backHref(page(titleHref(card(original, post))));
+        String back = HtmlLinks.action(page(HtmlLinks.rowHref(original, post.getId())), "back");
         String list = page(back);
         assertEquals(term, HtmlLinks.searchBoxValue(list));
-        assertEquals(results, cardTitles(list));
+        assertEquals(results, HtmlLinks.rows(list));
 
-        // card Edit -> Update (the form body is sent the way a browser sends it)
-        String form = page(cardEditHref(card(original, post)));
-        assertEquals(term, HtmlLinks.hiddenValue(form, "search"));
+        // row -> post -> Edit -> Update (the form body is sent the way a browser sends it)
+        String form = page(HtmlLinks.action(page(HtmlLinks.rowHref(original, post.getId())), "edit"));
+        assertEquals(term, HtmlLinks.formValue(form, "search"));
         HttpResponse<String> updated = send(HttpRequest.newBuilder(uri("/edit"))
             .header("Content-Type", "application/x-www-form-urlencoded")
             .POST(HttpRequest.BodyPublishers.ofString(formBody(
                 "id", post.getId().toString(), "date", post.getDate(), "subject", post.getSubject(),
                 "content", "Some content", "categoryIds", category.getId().toString(),
-                "search", HtmlLinks.hiddenValue(form, "search"), "category", HtmlLinks.hiddenValue(form, "category"))))
+                "search", HtmlLinks.formValue(form, "search"), "category", HtmlLinks.formValue(form, "category"))))
             .build());
         assertEquals(302, updated.statusCode());
-        list = page(location(updated));
+        String shown = location(updated);
+        assertTrue(shown.startsWith("/" + post.getId() + "?search="), shown);
+        list = page(HtmlLinks.action(page(shown), "back"));
         assertEquals(term, HtmlLinks.searchBoxValue(list));
-        assertEquals(results, cardTitles(list));
+        assertEquals(results, HtmlLinks.rows(list));
 
         // Language switch on the filtered list
         String portuguese = page(HtmlLinks.langHref(list, "pt"));
         assertTrue(portuguese.contains("<html lang=\"pt\""));
         assertEquals(term, HtmlLinks.searchBoxValue(portuguese));
-        assertEquals(results, cardTitles(portuguese));
+        assertEquals(results, HtmlLinks.rows(portuguese));
 
         // Delete -> filtered list
-        HttpResponse<String> deleted = send(get(HtmlLinks.deleteHref(page(titleHref(card(original, doomed))))));
+        HttpResponse<String> deleted = send(get(HtmlLinks.deleteHref(page(HtmlLinks.rowHref(original, doomed.getId())))));
         assertEquals(302, deleted.statusCode());
         assertFalse(postRepository.existsById(doomed.getId()));
         list = page(location(deleted));
         assertEquals(term, HtmlLinks.searchBoxValue(list));
-        assertEquals(List.of(results.get(results.indexOf(titleHref(card(original, post))))), cardTitles(list));
+        assertEquals(List.of(results.get(results.indexOf(HtmlLinks.rowHref(original, post.getId())))), HtmlLinks.rows(list));
     }
 
     // --- helpers ---
@@ -174,7 +175,7 @@ class ListFilterOverHttpIT {
         String location = response.headers().firstValue("Location").orElseThrow();
         String origin = "http://127.0.0.1:" + port;
         String path = location.startsWith(origin) ? location.substring(origin.length()) : location;
-        assertTrue(path.startsWith("/posts?search=") && !path.startsWith("//"), location);
+        assertTrue(path.matches("/(posts|\\d+)\\?search=.*"), location);
         return path;
     }
 
@@ -187,28 +188,5 @@ class ListFilterOverHttpIT {
             body.append(pairs[i]).append('=').append(URLEncoder.encode(pairs[i + 1], StandardCharsets.UTF_8));
         }
         return body.toString();
-    }
-
-    // The list card (<article>) of a post.
-    private static String card(String html, Post post) {
-        int at = html.indexOf(">" + HtmlUtils.htmlEscape(post.getSubject(), "UTF-8") + "</a>");
-        assertTrue(at >= 0, "no card for " + post.getSubject());
-        return html.substring(html.lastIndexOf("<article", at), html.indexOf("</article>", at));
-    }
-
-    private static List<String> cardTitles(String html) {
-        return HtmlLinks.allHrefs(html).stream().filter(h -> h.matches("/\\d+(\\?.*)?")).distinct().toList();
-    }
-
-    private static String titleHref(String card) {
-        return HtmlLinks.href(card, "href=\"([^\"]*)\" class=\"hover:text-indigo-600\"");
-    }
-
-    private static String cardEditHref(String card) {
-        return HtmlLinks.href(card, "href=\"([^\"]*)\" class=\"inline-flex");
-    }
-
-    private static String backHref(String show) {
-        return HtmlLinks.href(show, "href=\"([^\"]*)\" class=\"inline-flex items-center gap-2 text-sm font-medium text-gray-600");
     }
 }

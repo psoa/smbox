@@ -7,5 +7,6 @@ Read and apply `docs/policies/desktop-webview.md`. In short: offline only (no CD
 assets, licences in THIRD-PARTY-NOTICES); never `alert`/`confirm`/`prompt` (use the in-page dialog
 fragment and `dialog.js`); external links go through `POST /desktop/open-link`; Tailwind classes must
 appear in a template, then `./gradlew buildTailwindCss`; never hand-edit `app.css`,
-`editor.bundle.js` or `THIRD-PARTY-NOTICES.txt`; indigo-600 / emerald-600 / red-600 outline;
+`editor.bundle.js` or `THIRD-PARTY-NOTICES.txt`; accent blue-600 (hover blue-700, focus blue-500, selection
+blue-50/blue-100) / emerald-600 / red-600 outline;
 `SmboxLauncher` never extends `Application`; works on Linux and Windows; tests don't start JavaFX.

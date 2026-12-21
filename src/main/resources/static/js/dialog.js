@@ -33,11 +33,12 @@
             resolve(result);
         }
 
+        // The WebView leaves event.key empty and sets only keyCode (27 Escape, 9 Tab).
         function onKeydown(event) {
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' || event.keyCode === 27) {
                 event.preventDefault();
                 close(false);
-            } else if (event.key === 'Tab') {
+            } else if (event.key === 'Tab' || event.keyCode === 9) {
                 const elements = focusable();
                 if (elements.length === 0) {
                     event.preventDefault();

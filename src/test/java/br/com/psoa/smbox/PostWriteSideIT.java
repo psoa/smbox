@@ -130,7 +130,7 @@ class PostWriteSideIT {
 
         mockMvc.perform(form(post("/edit"), post, editorMarkdown).param("id", post.getId().toString()))
             .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/posts"));
+            .andExpect(redirectedUrl("/" + post.getId()));
 
         Post saved = postRepository.findById(post.getId()).orElseThrow();
         assertEquals(ContentFormat.MARKDOWN, saved.getContentFormat());
@@ -162,12 +162,12 @@ class PostWriteSideIT {
         Category category = categoryRepository.save(new Category("Cat " + UUID.randomUUID(), ""));
         String subject = "Added " + UUID.randomUUID();
 
-        mockMvc.perform(post("/add").param("date", "2024-05-01").param("subject", subject)
+        String location = mockMvc.perform(post("/add").param("date", "2024-05-01").param("subject", subject)
                 .param("content", "## Heading\n\n- [ ] task").param("categoryIds", category.getId().toString()))
-            .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrl("/posts"));
+            .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
 
         Post saved = bySubject(subject);
+        assertEquals("/" + saved.getId(), location);
         assertEquals(ContentFormat.MARKDOWN, saved.getContentFormat());
         assertEquals("## Heading\n\n- [ ] task", saved.getContent());
         assertTrue(page(get("/" + saved.getId())).contains("<h2>Heading</h2>"));

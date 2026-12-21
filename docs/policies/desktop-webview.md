@@ -18,9 +18,10 @@ JavaFX `WebView` on Linux and Windows.
 5. **Generated files are not edited by hand:** `static/css/app.css` (from `src/main/tailwind/input.css`),
    `static/js/editor.bundle.js` and `THIRD-PARTY-NOTICES.txt` (from `src/main/frontend/`). Change the
    source and rebuild.
-6. **Design tokens:** accent `indigo-600`, success (save/publish) `emerald-600`, destructive `red-600`
+6. **Design tokens:** accent `blue-600` (hover `blue-700`, focus `blue-500`, selection
+   `blue-50`/`blue-100`), success (save/publish) `emerald-600`, destructive `red-600`
    outline. `font-sans` = Inter for UI, `font-serif` = Merriweather for titles and content. Templates
-   wrap their content in `layout.html`.
+   wrap their content in `layout.html`, whose panes scroll on their own; the page itself never does.
 7. **Startup invariants:** `SmboxLauncher` must not extend `javafx.application.Application`. JavaFX
    stays on the classpath (no module path or jlink). One instance at a time (`SingleInstance` lock).
 8. **Both OSes.** Paths go through `SmboxPaths` (forward slashes in the JDBC URL). Keyboard shortcuts

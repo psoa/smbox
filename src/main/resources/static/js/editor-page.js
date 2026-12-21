@@ -5,8 +5,8 @@
 // No alert/confirm/prompt: they are not wired up in the WebView.
 //
 // It also registers window.smboxDirty() for lang-guard.js: true when the title or the content
-// differs from what the page opened with. Date and categories are ignored on purpose. Checked
-// only when asked (on a language-switch click), never per keystroke.
+// differs from what the page opened with. lang-guard.js itself compares the other fields (date and
+// categories). Checked only when asked (on a click that would leave the page), never per keystroke.
 (() => {
     'use strict';
 

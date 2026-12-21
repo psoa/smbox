@@ -36,6 +36,7 @@ class ListFilterTest {
         assertEquals("/12?search=" + encoded, filter.postUrl(12L));
         assertEquals("/edit/12?search=" + encoded, filter.editUrl(12L));
         assertEquals("/delete/12?search=" + encoded, filter.deleteUrl(12L));
+        assertEquals("/add?search=" + encoded, filter.addUrl());
     }
 
     // Tomcat decodes a query string under form rules ('+' is a space), unlike MockMvc.
@@ -106,6 +107,8 @@ class ListFilterTest {
         assertEquals("/12", none.postUrl(12L));
         assertEquals("/edit/12", none.editUrl(12L));
         assertEquals("/delete/12", none.deleteUrl(12L));
+        assertEquals("/add", none.addUrl());
+        assertEquals("/posts", none.clearSearchUrl());
     }
 
     @Test
@@ -116,6 +119,16 @@ class ListFilterTest {
         assertEquals("/edit/5?search=a%20b&category=3&lang=pt", filter.url("/edit/5", "pt"));
         assertEquals("/posts?category=3&lang=en", ListFilter.of(null, "3").url("/posts", "en"));
         assertEquals("/add?lang=en", ListFilter.NONE.url("/add", "en"));
+    }
+
+    @Test
+    void theNewPostUrlKeepsTheFilterAndClearDropsOnlyTheSearch() {
+        ListFilter filter = ListFilter.of("a b", "3");
+
+        assertEquals("/add?search=a%20b&category=3", filter.addUrl());
+        assertEquals("/posts?category=3", filter.clearSearchUrl());
+        assertEquals("/posts", ListFilter.of("a b", null).clearSearchUrl());
+        assertEquals("/posts?category=3", ListFilter.of(null, "3").clearSearchUrl());
     }
 
     @Test
@@ -131,9 +144,10 @@ class ListFilterTest {
     void urlsNeverLeaveTheirFixedPath() {
         for (String term : TERMS) {
             ListFilter filter = ListFilter.of(term, "3");
-            for (String url : new String[] {filter.listUrl(), filter.postUrl(7L), filter.editUrl(7L), filter.deleteUrl(7L)}) {
+            for (String url : new String[] {filter.listUrl(), filter.postUrl(7L), filter.editUrl(7L), filter.deleteUrl(7L),
+                    filter.addUrl()}) {
                 assertTrue(url.startsWith("/") && !url.startsWith("//"), url);
-                assertTrue(url.matches("/(posts|7|edit/7|delete/7)\\?search=[^?#&]*&category=3"), url);
+                assertTrue(url.matches("/(posts|7|edit/7|delete/7|add)\\?search=[^?#&]*&category=3"), url);
                 assertFalse(url.contains("{") || url.contains("}"), url);
             }
         }
