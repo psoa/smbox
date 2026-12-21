@@ -135,8 +135,8 @@ class LanguageSwitchLinksIT {
         assertEquals(search, portuguese.matches("(?s).*Encontrado\\(s\\)\\s*</span>\\s*<strong[^>]*>1</strong>.*"),
             "result count line");
         assertEquals(category ? f.category().getName() : "Todos os Posts", HtmlLinks.listHeading(portuguese));
-        assertEquals(category ? List.of(f.category().getId().toString()) : List.of(),
-            HtmlLinks.currentFolders(portuguese), "highlight");
+        assertEquals(List.of(category ? f.category().getId().toString() : "all"),
+            HtmlLinks.currentFolders(HtmlLinks.pane(portuguese, "folders")), "highlight");
         // The new page's own links drop the old lang.
         assertEquals("/posts?" + query + "&lang=en", HtmlLinks.langHref(portuguese, "en"));
     }

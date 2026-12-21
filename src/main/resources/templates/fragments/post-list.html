@@ -6,8 +6,8 @@
     puts everything it reads in the model. `main` is true on /posts, where the list is the main pane.
     The loop variable is `row`, because `post` is the open post.
 -->
-<section th:fragment="posts(main)" aria-labelledby="post-list-heading">
-    <div class="border-b border-gray-200 px-4 pb-3 pt-4">
+<section th:fragment="posts(main)" aria-labelledby="post-list-heading" class="flex min-h-0 flex-1 flex-col">
+    <div class="flex-none border-b border-gray-200 px-4 py-3">
         <div class="mb-3 flex items-baseline justify-between gap-3">
             <h1 th:if="${main}" id="post-list-heading" data-list-heading class="min-w-0 truncate font-serif text-xl font-bold text-gray-900"
                 th:text="${listCategory != null} ? ${listCategory.name} : (${selectedCategory != null} ? #{post.list.unknown.category} : #{post.list.heading})">All Posts</h1>
@@ -50,7 +50,9 @@
         </div>
     </div>
 
-    <div data-list-scroll th:attr="data-scroll-key=${listFilter.listUrl()}">
+    <div data-list-scroll th:id="${main} ? 'main-pane' : null"
+         th:attr="data-scroll-key=${listFilter.listUrl()},data-main-pane=${main} ? 'true' : null,tabindex=${main} ? '-1' : null"
+         class="min-h-0 flex-1 overflow-y-auto outline-none">
         <div data-empty="none" th:if="${#lists.isEmpty(posts) && (search == null || search == '') && selectedCategory == null}" class="px-6 py-12 text-center">
             <i class="fas fa-feather-alt mb-4 text-4xl text-gray-300"></i>
             <p class="mb-2 font-serif text-lg font-semibold text-gray-600" th:text="#{post.empty.title}">No posts yet</p>
@@ -74,7 +76,7 @@
                 th:attr="data-post-row=${row.id},aria-current=${row.id == openPostId} ? 'true' : null"
                 class="block min-h-[4.5rem] border-b border-l-4 border-b-gray-200 px-4 py-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500"
                 th:classappend="${row.id == openPostId} ? 'border-l-blue-600 bg-blue-50' : 'border-l-transparent hover:bg-gray-50'">
-                <span data-row-title class="block truncate text-sm font-semibold text-gray-900" th:text="${row.subject}">Post Title</span>
+                <span data-row-title class="block truncate text-sm font-bold text-gray-900" th:text="${row.subject}">Post Title</span>
                 <span class="block text-xs text-gray-600" th:text="${@localizedDateFormatter.formatIsoDate(row.date, #locale)}">Date</span>
                 <span data-row-preview th:if="${!#strings.isEmpty(row.preview)}" class="mt-1 line-clamp-2 break-words text-sm text-gray-600" th:text="${row.preview}"></span>
                 <span th:if="${!#sets.isEmpty(row.categories)}" class="mt-1.5 flex flex-wrap gap-1">

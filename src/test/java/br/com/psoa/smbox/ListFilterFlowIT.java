@@ -271,7 +271,9 @@ class ListFilterFlowIT {
         String html = page("/posts?search=" + f.word() + "&category=" + categoryId);
 
         assertEquals("/posts", HtmlLinks.allHrefs(HtmlLinks.pane(html, "folders")).get(0), "logo");
-        assertTrue(HtmlLinks.hasHref(html, "/posts?category=" + categoryId), "sidebar link has no search");
+        assertEquals("/posts", HtmlLinks.folderHref(html, "all"));
+        assertEquals("/posts?category=" + categoryId, HtmlLinks.folderHref(html, Long.toString(categoryId)),
+            "folder link has no search");
         assertEquals("/posts?category=" + categoryId, HtmlLinks.action(html, "clear-search"), "clear keeps only the category");
 
         String none = page("/posts?search=nothing" + f.word() + "&category=" + categoryId);
@@ -417,16 +419,17 @@ class ListFilterFlowIT {
         assertEquals("/posts", follow("/delete/" + id));
     }
 
-    // Decision C3: only the list highlights the category, even while a post page or edit form carries it.
+    // Feature email-layout, criterion 9: the folder stays highlighted while a post is open or edited.
     @ParameterizedTest
     @EnumSource(Variant.class)
-    void postPageAndEditFormDoNotHighlightTheCarriedCategory(Variant variant) throws Exception {
+    void postPageAndEditFormHighlightTheCarriedCategory(Variant variant) throws Exception {
         Fixture f = fixture();
         String query = variant.query(f);
 
         for (String path : new String[] {"/" + f.post().getId(), "/edit/" + f.post().getId()}) {
             String html = page(path + "?" + query);
-            assertEquals(List.of(), HtmlLinks.currentFolders(html), path);
+            assertEquals(List.of(variant == Variant.SEARCH ? "all" : f.category().getId().toString()),
+                HtmlLinks.currentFolders(HtmlLinks.pane(html, "folders")), path);
         }
     }
 
@@ -593,7 +596,7 @@ class ListFilterFlowIT {
 
     private static void assertStaysInTheApp(String html) {
         for (String href : HtmlLinks.allHrefs(html)) {
-            assertTrue(href.startsWith("/") && !href.startsWith("//"), href);
+            assertTrue(href.equals("#main-pane") || href.startsWith("/") && !href.startsWith("//"), href);
         }
     }
 
@@ -607,8 +610,8 @@ class ListFilterFlowIT {
         assertEquals(search, list.matches("(?s).*Found\\s*</span>\\s*<strong[^>]*>" + count + "</strong>.*"),
             "Found N result(s) line");
         assertEquals(category ? f.category().getName() : "All Posts", HtmlLinks.listHeading(list));
-        assertEquals(category ? List.of(Long.toString(categoryId)) : List.of(), HtmlLinks.currentFolders(list),
-            "category highlighted");
+        assertEquals(List.of(category ? Long.toString(categoryId) : "all"),
+            HtmlLinks.currentFolders(HtmlLinks.pane(list, "folders")), "highlighted folder");
     }
 
     /** Follows an already-encoded link that redirects, and returns the redirect target. */
@@ -618,7 +621,7 @@ class ListFilterFlowIT {
     }
 
     private void assertNoCategoryState(String html) {
-        assertEquals(List.of(), HtmlLinks.currentFolders(html), "no highlighted category");
+        assertEquals(List.of("all"), HtmlLinks.currentFolders(HtmlLinks.pane(html, "folders")), "no highlighted category");
         for (String href : HtmlLinks.allHrefs(html)) {
             assertFalse(href.contains("category=") && !href.matches("/posts\\?category=\\d+"), href);
         }

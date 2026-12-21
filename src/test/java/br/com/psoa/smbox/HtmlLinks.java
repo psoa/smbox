@@ -119,6 +119,15 @@ final class HtmlLinks {
             .filter(tag -> tag.contains("aria-current=\"true\"")).map(tag -> attribute(tag, "data-folder")).toList();
     }
 
+    /** The {@code href} of a folder: a category id or {@code all}. */
+    static String folderHref(String html, String folder) {
+        List<String> tags = tagsWith(html, "data-folder=\"" + folder + "\"");
+        if (tags.isEmpty()) {
+            fail("no folder " + folder);
+        }
+        return attribute(tags.get(0), "href");
+    }
+
     /** From the tag with this {@code data-pane} to the next pane (or the end of the page). */
     static String pane(String html, String name) {
         int start = indexOfTag(html, "data-pane=\"" + name + "\"");

@@ -1,35 +1,32 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{category.show.page.title})}">
 <body>
-<div th:fragment="content">
-    <article>
-        <header class="mb-6">
-            <h1 class="font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="${category.name}">Category Name</h1>
-        </header>
-
-        <hr class="mb-6 border-gray-200">
-
-        <div class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${category.description}">
-            Category description will appear here...
-        </div>
-
-        <hr class="my-6 border-gray-200">
-
-        <footer class="flex items-center justify-between pt-2">
-            <a th:href="@{/categories}" data-action="back" class="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900">
+<div th:fragment="content" class="contents">
+    <section data-pane="main" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
+        <div class="flex flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-6 py-2.5">
+            <a th:href="@{/categories}" data-action="back" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
                 <i class="fas fa-arrow-left"></i><span th:text="#{action.back.categories}">Back to categories</span>
             </a>
-            <div class="flex gap-2">
-                <a th:href="@{/categories/edit/{id}(id=${category.id})}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
-                    <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
-                </a>
-                <a th:href="@{/categories/delete/{id}(id=${category.id})}" data-confirm-dialog="delete-dialog" data-action="delete"
-                   class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">
-                    <i class="fas fa-trash"></i><span th:text="#{action.delete}">Delete</span>
-                </a>
-            </div>
-        </footer>
-    </article>
+            <a th:href="@{/categories/edit/{id}(id=${category.id})}" data-action="edit" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                <i class="fas fa-edit"></i><span th:text="#{action.edit}">Edit</span>
+            </a>
+            <a th:href="@{/categories/delete/{id}(id=${category.id})}" data-confirm-dialog="delete-dialog" data-action="delete"
+               class="inline-flex items-center gap-1.5 rounded-md border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                <i class="fas fa-trash"></i><span th:text="#{action.delete}">Delete</span>
+            </a>
+        </div>
+        <div id="main-pane" data-main-pane="true" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-none">
+            <article class="max-w-4xl">
+                <h1 id="page-heading" class="mb-6 break-words font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="${category.name}">Category Name</h1>
+
+                <hr class="mb-6 border-gray-200">
+
+                <div class="prose-content font-serif text-lg leading-relaxed text-gray-800" th:text="${category.description}">
+                    Category description will appear here...
+                </div>
+            </article>
+        </div>
+    </section>
     <div th:replace="~{fragments/dialog :: dialog('delete-dialog', #{action.delete}, #{category.delete.confirm}, #{action.cancel}, #{action.delete})}"></div>
 </div>
 </body>

@@ -1,40 +1,39 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{category.edit.page.title})}">
 <body>
-<div th:fragment="content">
-    <h1 class="mb-6 font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="#{category.edit.heading}">Edit Category</h1>
+<div th:fragment="content" class="contents">
+    <section data-pane="main" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
+        <form th:action="@{/categories/edit}" th:object="${category}" method="post" data-guard-form class="flex min-h-0 flex-1 flex-col">
+            <input type="hidden" th:field="*{id}" />
 
-    <form th:action="@{/categories/edit}" th:object="${category}" method="post" data-guard-form class="space-y-6">
-        <input type="hidden" th:field="*{id}" />
-
-        <div>
-            <label for="name" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.name}">Name</label>
-            <input type="text" id="name" th:field="*{name}" th:placeholder="#{field.name.placeholder}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-        </div>
-
-        <div>
-            <label for="description" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.description}">Description</label>
-            <textarea id="description" th:field="*{description}" rows="4" th:placeholder="#{field.description.placeholder}"
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
-        </div>
-
-        <hr class="border-gray-200">
-
-        <div class="flex items-center justify-between pt-2">
-            <a th:href="@{/categories}" data-action="cancel" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
-                Cancel
-            </a>
-            <div class="flex gap-2">
-                <a th:href="@{/categories/{id}(id=${category.id})}" data-action="preview" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
-                    <i class="fas fa-eye"></i><span th:text="#{action.preview}">Preview</span>
-                </a>
-                <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
+            <div class="flex flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-6 py-2.5">
+                <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
                     <i class="fas fa-check"></i><span th:text="#{action.update}">Update</span>
                 </button>
+                <a th:href="@{/categories/{id}(id=${category.id})}" data-action="preview" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                    <i class="fas fa-eye"></i><span th:text="#{action.preview}">Preview</span>
+                </a>
+                <a th:href="@{/categories}" data-action="cancel" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500" th:text="#{action.cancel}">Cancel</a>
             </div>
-        </div>
-    </form>
+            <div id="main-pane" data-main-pane="true" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-none">
+                <div class="max-w-4xl space-y-5">
+                    <h1 id="page-heading" class="font-serif text-2xl font-bold tracking-tight text-gray-900" th:text="#{category.edit.heading}">Edit Category</h1>
+
+                    <div>
+                        <label for="name" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.name}">Name</label>
+                        <input type="text" id="name" th:field="*{name}" th:placeholder="#{field.name.placeholder}" required
+                            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="description" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.description}">Description</label>
+                        <textarea id="description" th:field="*{description}" rows="4" th:placeholder="#{field.description.placeholder}"
+                            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
 </div>
 </body>
 </html>

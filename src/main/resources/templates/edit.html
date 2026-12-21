@@ -1,59 +1,60 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, #{post.edit.page.title})}">
 <body>
-<div th:fragment="content">
-    <h1 class="mb-6 font-serif text-3xl font-bold tracking-tight text-gray-900" th:text="#{post.edit.heading}">Edit Post</h1>
+<div th:fragment="content" class="contents">
+    <section data-pane="main" aria-labelledby="page-heading" class="flex min-w-0 flex-1 flex-col">
+        <form th:action="@{/edit}" th:object="${post}" method="post" data-guard-form class="flex min-h-0 flex-1 flex-col">
+            <input type="hidden" th:field="*{id}" />
+            <input type="hidden" name="search" th:if="${listFilter.search != null}" th:value="${listFilter.search}">
+            <input type="hidden" name="category" th:if="${listFilter.category != null}" th:value="${listFilter.category}">
 
-    <form th:action="@{/edit}" th:object="${post}" method="post" data-guard-form class="space-y-6">
-        <input type="hidden" th:field="*{id}" />
-        <input type="hidden" name="search" th:if="${listFilter.search != null}" th:value="${listFilter.search}">
-        <input type="hidden" name="category" th:if="${listFilter.category != null}" th:value="${listFilter.category}">
-
-        <div>
-            <label for="date" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.date}">Date</label>
-            <input type="date" id="date" th:field="*{date}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-        </div>
-
-        <div>
-            <label for="subject" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.title}">Title</label>
-            <input type="text" id="subject" th:field="*{subject}" th:placeholder="#{field.title.placeholder}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-            <p th:if="${#fields.hasErrors('subject')}" data-field-error th:errors="*{subject}" class="mt-1 text-sm text-red-600">Title error</p>
-        </div>
-
-        <div>
-            <label for="content" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.content}">Content</label>
-            <div th:replace="~{fragments/editor :: editor}"></div>
-            <textarea id="content" name="content" th:text="${editorMarkdown}" rows="15" th:placeholder="#{field.content.placeholder}" required
-                class="block w-full rounded-md border border-gray-300 px-3 py-3 font-serif text-lg leading-relaxed focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
-            <p th:if="${#fields.hasErrors('content')}" data-field-error th:errors="*{content}" class="mt-1 text-sm text-red-600">Content error</p>
-        </div>
-
-        <div th:if="${!#lists.isEmpty(allCategories)}">
-            <label class="mb-2 block text-sm font-semibold text-gray-700" th:text="#{field.categories}">Categories</label>
-            <div class="flex flex-wrap gap-3">
-                <label class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50" th:each="category : ${allCategories}">
-                    <input type="checkbox" name="categoryIds" title="Category"
-                        th:id="${'category-' + category.id}" th:value="${category.id}" th:title="${category.name}"
-                        th:checked="${post.categories.contains(category)}"
-                        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                    <span th:text="${category.name}">Category</span>
-                </label>
+            <div class="flex flex-none flex-wrap items-center gap-2 border-b border-gray-200 px-6 py-2.5">
+                <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+                    <i class="fas fa-check"></i><span th:text="#{action.update}">Update</span>
+                </button>
+                <a th:href="@{${listFilter.postUrl(post.id)}}" data-action="cancel" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500" th:text="#{action.cancel}">Cancel</a>
             </div>
-        </div>
+            <div id="main-pane" data-main-pane="true" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto px-6 py-6 outline-none">
+                <div class="max-w-4xl space-y-5">
+                    <h1 id="page-heading" class="font-serif text-2xl font-bold tracking-tight text-gray-900" th:text="#{post.edit.heading}">Edit Post</h1>
 
-        <hr class="border-gray-200">
+                    <div>
+                        <label for="date" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.date}">Date</label>
+                        <input type="date" id="date" th:field="*{date}" required
+                            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                    </div>
 
-        <div class="flex items-center justify-between pt-2">
-            <a th:href="@{${listFilter.postUrl(post.id)}}" data-action="cancel" class="text-sm font-medium text-gray-600 hover:text-gray-900" th:text="#{action.cancel}">
-                Cancel
-            </a>
-            <button type="submit" data-action="submit" class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-500">
-                <i class="fas fa-check"></i><span th:text="#{action.update}">Update</span>
-            </button>
-        </div>
-    </form>
+                    <div>
+                        <label for="subject" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.title}">Title</label>
+                        <input type="text" id="subject" th:field="*{subject}" th:placeholder="#{field.title.placeholder}" required
+                            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <p th:if="${#fields.hasErrors('subject')}" data-field-error th:errors="*{subject}" class="mt-1 text-sm text-red-600">Title error</p>
+                    </div>
+
+                    <div>
+                        <label for="content" class="mb-1.5 block text-sm font-semibold text-gray-700" th:text="#{field.content}">Content</label>
+                        <div th:replace="~{fragments/editor :: editor}"></div>
+                        <textarea id="content" name="content" th:text="${editorMarkdown}" rows="15" th:placeholder="#{field.content.placeholder}" required
+                            class="block w-full rounded-md border border-gray-300 px-3 py-3 font-serif text-lg leading-relaxed focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
+                        <p th:if="${#fields.hasErrors('content')}" data-field-error th:errors="*{content}" class="mt-1 text-sm text-red-600">Content error</p>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(allCategories)}">
+                        <p class="mb-2 block text-sm font-semibold text-gray-700" th:text="#{field.categories}">Categories</p>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50" th:each="category : ${allCategories}">
+                                <input type="checkbox" name="categoryIds"
+                                    th:id="${'category-' + category.id}" th:value="${category.id}" th:title="${category.name}"
+                                    th:checked="${post.categories.contains(category)}"
+                                    class="flex-none rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="min-w-0 break-words" th:text="${category.name}">Category</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
     <th:block th:replace="~{fragments/editor :: scripts}"></th:block>
 </div>
 </body>

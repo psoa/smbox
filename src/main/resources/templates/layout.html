@@ -11,67 +11,39 @@
     <script th:src="@{/js/dialog.js}" defer></script>
     <script th:src="@{/js/lang-guard.js}" defer></script>
 </head>
-<body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased">
-    <div class="md:flex">
-        <!-- Sidebar -->
-        <aside data-pane="folders" class="w-full border-b border-gray-200 bg-white md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
-            <div class="flex items-center gap-2 border-b border-gray-200 px-6 py-5">
-                <i class="fas fa-book-open text-blue-600"></i>
-                <a th:href="@{/posts}" class="font-serif text-lg font-bold tracking-tight text-gray-900">Smbox</a>
-            </div>
-            <nav class="flex-1 overflow-y-auto px-4 py-6 md:space-y-8">
-                <div>
-                    <h3 class="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-400" th:text="#{nav.categories}">Categories</h3>
-                    <ul class="space-y-1">
-                        <li th:each="category : ${sidebarCategories}">
-                            <a th:href="@{/posts(category=${category.id})}" th:text="${category.name}" th:attr="data-folder=${category.id},aria-current=${selectedCategory != null and selectedCategory.equals(category.id)} ? 'true' : null"
-                               class="block truncate rounded-md px-3 py-2 text-sm"
-                               th:classappend="${selectedCategory != null and selectedCategory.equals(category.id)} ? 'bg-blue-100 text-blue-800 font-medium' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'">Category</a>
-                        </li>
-                    </ul>
-                    <p th:if="${#lists.isEmpty(sidebarCategories)}" class="px-3 text-sm text-gray-400" th:text="#{nav.no.categories}">No categories yet.</p>
-                </div>
-                <div class="mt-6 border-t border-gray-100 pt-6 md:mt-0 md:border-t-0 md:pt-0">
-                    <h3 class="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-400" th:text="#{nav.add.new}">Add New</h3>
-                    <ul class="space-y-1">
-                        <li>
-                            <a th:href="@{${listFilter?.addUrl() ?: '/add'}}" data-action="write" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900">
-                                <i class="fas fa-plus w-3.5 text-xs"></i><span th:text="#{nav.add.post}">Add a new post</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a th:href="@{/categories/add}" data-action="new-category" class="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900">
-                                <i class="fas fa-plus w-3.5 text-xs"></i><span th:text="#{nav.add.category}">Add a new category</span>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
-            <!-- Language Switcher -->
-            <div class="border-t border-gray-100 px-4 py-3">
-                <div class="flex items-center gap-2 text-xs text-gray-500">
-                    <i class="fas fa-globe"></i>
-                    <a th:href="@{${langLinks?.en ?: '/posts?lang=en'}}" data-lang-switch="en"
-                       class="rounded px-1.5 py-0.5 transition hover:text-blue-600"
-                       th:classappend="${#locale.language == 'en'} ? 'font-semibold text-blue-700 bg-blue-50' : ''">EN</a>
-                    <span class="text-gray-300">|</span>
-                    <a th:href="@{${langLinks?.pt ?: '/posts?lang=pt'}}" data-lang-switch="pt"
-                       class="rounded px-1.5 py-0.5 transition hover:text-blue-600"
-                       th:classappend="${#locale.language == 'pt'} ? 'font-semibold text-blue-700 bg-blue-50' : ''">PT</a>
-                </div>
-            </div>
-        </aside>
+<!-- The page never scrolls: each pane does. Under 1024 px (lg) the top bar replaces the folder pane. -->
+<body class="flex h-screen flex-col overflow-hidden bg-white font-sans text-gray-900 antialiased lg:flex-row">
+    <a href="#main-pane" data-skip-link class="sr-only rounded-md bg-blue-600 text-sm font-medium text-white focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-40 focus:px-4 focus:py-2" th:text="#{nav.skip.content}">Skip to content</a>
 
-        <!-- Main Content -->
-        <div class="flex min-h-screen flex-1 flex-col md:pl-64">
-            <main data-pane="main" class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-                <div th:replace="${content}">Content goes here</div>
-            </main>
-            <footer class="border-t border-gray-200 bg-white py-6 text-center text-sm text-gray-400">
-                <span th:text="#{app.name}">Smbox</span> &mdash; <span th:text="#{app.tagline}">A place for your thoughts</span>
-            </footer>
-        </div>
-    </div>
+    <header data-pane="topbar" class="flex flex-none items-center gap-3 border-b border-gray-200 bg-gray-50 px-4 py-2 lg:hidden">
+        <a th:href="@{/posts}" class="mr-auto flex items-center gap-2 rounded font-serif text-lg font-bold tracking-tight text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500">
+            <i class="fas fa-book-open text-base text-blue-600"></i><span th:text="#{app.name}">Smbox</span>
+        </a>
+        <a th:href="@{${listFilter?.addUrl() ?: '/add'}}" data-action="write" class="inline-flex items-center gap-2 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+            <i class="fas fa-plus"></i><span th:text="#{post.write}">Write</span>
+        </a>
+        <details class="relative">
+            <summary class="flex cursor-pointer list-none items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 [&::-webkit-details-marker]:hidden">
+                <i class="fas fa-bars"></i><span th:text="#{nav.menu}">Menu</span>
+            </summary>
+            <div class="absolute right-0 top-full z-30 mt-2 flex max-h-[calc(100vh-5rem)] w-72 flex-col rounded-md border border-gray-200 bg-white pt-2 shadow-lg">
+                <nav th:replace="~{fragments/folders :: folders}"></nav>
+            </div>
+        </details>
+    </header>
+
+    <aside data-pane="folders" th:attr="aria-label=#{app.name}" class="hidden flex-none flex-col border-r border-gray-200 bg-gray-50 lg:flex lg:w-56 xl:w-64">
+        <a th:href="@{/posts}" class="mx-3 mt-3 flex items-center gap-2 rounded px-2 py-1 font-serif text-lg font-bold tracking-tight text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500">
+            <i class="fas fa-book-open text-base text-blue-600"></i><span th:text="#{app.name}">Smbox</span>
+        </a>
+        <a th:href="@{${listFilter?.addUrl() ?: '/add'}}" data-action="write" class="mx-3 my-3 inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">
+            <i class="fas fa-plus"></i><span th:text="#{post.write}">Write</span>
+        </a>
+        <nav th:replace="~{fragments/folders :: folders}"></nav>
+    </aside>
+
+    <main class="flex min-h-0 min-w-0 flex-1"><th:block th:replace="${content}"></th:block></main>
+
     <div th:replace="~{fragments/dialog :: dialog('lang-switch-dialog', #{lang.switch.title}, #{lang.switch.body}, #{lang.switch.stay}, #{lang.switch.anyway})}"></div>
 </body>
 </html>
