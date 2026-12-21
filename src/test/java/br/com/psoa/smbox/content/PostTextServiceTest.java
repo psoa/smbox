@@ -11,6 +11,7 @@ import br.com.psoa.smbox.model.ContentFormat;
 import br.com.psoa.smbox.model.Post;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class PostTextServiceTest {
@@ -105,5 +106,15 @@ class PostTextServiceTest {
     void renderedHtmlIsSanitised() {
         Post post = post(ContentFormat.MARKDOWN, "# T\n\n[x](/delete/1) <script>alert(1)</script>");
         assertEquals("<h2>T</h2>\n<p>x &lt;script&gt;alert(1)&lt;/script&gt;</p>\n", service.renderedHtml(post));
+    }
+
+    @Test
+    void missingFieldsNeverMatchAndNeverFail() {
+        for (ContentFormat format : new ContentFormat[] {null, ContentFormat.PLAIN, ContentFormat.MARKDOWN}) {
+            Post empty = new Post(null, null, null);
+            empty.setContentFormat(format);
+            assertFalse(service.matches(empty, "x"), "format " + format);
+            assertFalse(service.matches(empty, "null"), "format " + format);
+        }
     }
 }
