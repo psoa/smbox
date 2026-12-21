@@ -416,6 +416,12 @@
     padding: 1rem;
 }
 
+/* The WebView paints the panes' scroll bars on top of everything, also of an open dialog. Hiding
+   the overflow removes them meanwhile and keeps the scroll position. */
+body:has(.smbox-dialog:not([hidden])) .overflow-y-auto {
+    overflow: hidden;
+}
+
 .smbox-dialog .dialog-backdrop {
     position: absolute;
     inset: 0;

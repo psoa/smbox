@@ -534,6 +534,8 @@ that differ slightly:
   clicks did. Holding back the whole page instead was tried and rejected: the window went blank on 2 of 3 clicks.
 - **Step 9, tests:** `PanesIT` checks that the position is set while the page is parsed
   (`theListPositionIsSetWhileThePageIsParsed`), and `panes.test.js` has two more cases for `hold()`.
+- **Step 12, fix:** the WebView paints the panes' scroll bars on top of an open dialog, over its text. A rule in
+  `input.css` hides the overflow of the panes while a dialog is open. Scroll positions are kept.
 - **Step 11:** `rest-api.md` also had two "unverified" notes that turned out wrong (`GET` and `POST /api` do reach
   the REST API), so they were corrected. Two known issues were added to the baseline: fonts and icons
   that may not load in the WebView (cause not proven), and the undefined order of category chips.
