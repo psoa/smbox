@@ -183,6 +183,10 @@ tasks.named('processResources') {
 
 bootJar {
 	archiveFileName = "smbox-${version}.jar"
+	// The GPL-3.0 text travels with every jar and installer built from it.
+	from('LICENSE') {
+		into 'META-INF'
+	}
 }
 
 tasks.register('exportJar', Copy) {
