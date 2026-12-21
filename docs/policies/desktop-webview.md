@@ -34,8 +34,9 @@ JavaFX `WebView` on Linux and Windows.
 10. **Fonts are WOFF or TTF, static, one file per weight.** The WebView rejects WOFF2, draws every weight
     of a variable font as regular, and does not slant a font, so italics need their own files too. Use
     unmodified upstream files (the OFL reserves font names), commit their licence next to them as
-    `LICENSE*.txt`, and list them in `asset-notices.json` (then `./gradlew buildEditorJs`). Current sources: `@fontsource/inter` 5.3.2, `@fontsource/merriweather` 5.3.1 (latin and latin-ext,
-    listed in `static/css/fonts.css`) and `@fortawesome/fontawesome-free` 6.0.0.
+    `LICENSE*.txt`, and list them in `asset-notices.json` (then `./gradlew buildEditorJs`). Current
+    sources: `@fontsource/inter` 5.3.2, `@fontsource/merriweather` 5.3.1 (latin and latin-ext, listed in
+    `static/css/fonts.css`) and `@fortawesome/fontawesome-free` 6.0.0.
 
 ## How it is checked
 

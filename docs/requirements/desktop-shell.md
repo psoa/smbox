@@ -72,7 +72,7 @@ All app files live under `~/smbox/`:
 - `jpackageWindows` produces an `.msi` with a Start-menu entry, a desktop shortcut and a choice of install folder. It must be run on Windows.
 - Both installers bundle the Java runtime used for the build. The user does not need Java installed.
 - `exportJar` copies the runnable jar to `~/app/smbox/smbox.jar`, or to `-PexportDir=<path>`.
-- The installed app version is 0.0.1 (from the project version, without `-SNAPSHOT`).
+- The installed app version is 0.1.0 (from the project version, without `-SNAPSHOT`). It was 0.0.1 until December 2026.
 
 ## Out of scope
 
